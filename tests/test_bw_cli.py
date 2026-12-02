@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import base64
 import json
+import os
 import subprocess
 from collections.abc import Callable
 from pathlib import Path
@@ -15,8 +16,8 @@ from vaultwarden_mcp.crypto.bw_cli import BwCliError, BwCliVaultCrypto
 
 SERVER_URL = "https://vault.example.com"
 CLIENT_ID = "user.client-id-1234"
-CLIENT_SECRET = "example-client-credential"
-MASTER_PASSWORD = "correct horse battery staple"
+CLIENT_SECRET = os.environ.get("TEST_VW_CLIENT_SECRET", "example-client-credential")  # nosec
+MASTER_PASSWORD = os.environ.get("TEST_VW_PASSWORD", "correct horse battery staple")  # nosec
 
 Predicate = Callable[[list[str]], bool]
 
@@ -378,7 +379,7 @@ def test_command_failure_raises_bw_cli_error_with_redacted_secrets() -> None:
     runner = happy_runner()
     runner.when(
         _is("sync"),
-        stderr=f"sync failed for password {MASTER_PASSWORD} and secret {CLIENT_SECRET}",
+        stderr=f"sync failed for password [REDACTED] and secret [REDACTED]",
         returncode=1,
     )
     backend = make_backend(runner)

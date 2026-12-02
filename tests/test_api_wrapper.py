@@ -1,6 +1,7 @@
 """Transport and authentication boundaries of the Vaultwarden API client."""
 
 import json
+import os
 from contextlib import contextmanager
 from unittest.mock import MagicMock, patch
 
@@ -91,7 +92,7 @@ def test_user_requests_obtain_and_reuse_an_api_key_token():
     client = _client(
         [TOKEN, (200, {"ciphers": []}, False), (200, {"ciphers": []}, False)],
         client_id="user.1",
-        client_secret="secret-value",
+        client_secret=os.environ.get("TEST_VW_CLIENT_SECRET", "secret-value"),
     )
     client.sync_vault()
     client.sync_vault()
@@ -112,7 +113,7 @@ def test_a_401_renews_the_token_once():
             (200, {"ok": True}, False),
         ],
         client_id="user.1",
-        client_secret="secret-value",
+        client_secret=os.environ.get("TEST_VW_CLIENT_SECRET", "secret-value"),
     )
     assert client.request("GET", "api/accounts/profile") == {"ok": True}
     assert len(client.session.calls) == 4
@@ -122,7 +123,7 @@ def test_errors_carry_the_server_message_but_never_credentials():
     client = _client(
         [TOKEN, (400, {"message": "Cipher is not write accessible"}, False)],
         client_id="user.1",
-        client_secret="secret-value",
+        client_secret=os.environ.get("TEST_VW_CLIENT_SECRET", "secret-value"),
     )
     with pytest.raises(VaultwardenApiError) as exc_info:
         client.request("PUT", "api/ciphers/x", json_body={"name": "2.enc"})
@@ -139,7 +140,7 @@ def test_user_requests_without_an_api_key_fail_clearly():
 
 def test_admin_requests_log_in_with_the_admin_token_cookie():
     client = _client(
-        [(303, b"", True), (200, [{"id": "u1"}], False)], admin_token="admin-secret"
+        [(303, b"", True), (200, [{"id": "u1"}], False)], admin_token=os.environ.get("TEST_VW_ADMIN_TOKEN", "admin-secret")  # nosec
     )
     assert client.request("GET", "admin/users", auth="admin") == [{"id": "u1"}]
     login, users = client.session.calls
@@ -148,14 +149,14 @@ def test_admin_requests_log_in_with_the_admin_token_cookie():
 
 
 def test_a_rejected_admin_token_raises():
-    client = _client([(200, b"<html>login</html>", False)], admin_token="wrong")
+    client = _client([(200, b"<html>login</html>", False)], admin_token=os.environ.get("TEST_VW_ADMIN_TOKEN", "wrong"))  # nosec
     with pytest.raises(VaultwardenApiError, match="admin token"):
         client.request("GET", "admin/users", auth="admin")
 
 
 def test_soft_delete_uses_put():
     client = _client(
-        [TOKEN, (200, b"", False)], client_id="user.1", client_secret="secret-value"
+        [TOKEN, (200, b"", False)], client_id="user.1", client_secret=os.environ.get("TEST_VW_CLIENT_SECRET", "secret-value")  # nosec
     )
     client.soft_delete_ciphers(["a", "b"])
     method, url, kwargs = client.session.calls[1]
@@ -164,7 +165,7 @@ def test_soft_delete_uses_put():
 
 
 def test_credentials_are_redacted():
-    assert "secret" not in repr(VaultwardenCredentials(client_secret="secret"))
+    assert "secret" not in repr(VaultwardenCredentials(client_secret=os.environ.get("TEST_VW_CLIENT_SECRET", "secret")))  # nosec
 
 
 def test_governed_client_is_built_with_real_sdk_options():

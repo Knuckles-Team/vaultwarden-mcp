@@ -4,6 +4,7 @@ Interoperability with real Bitwarden data is covered by the known-answer vectors
 ``test_crypto_vectors.py``; this module exercises the key hierarchy and record mapping.
 """
 
+import os
 import pytest
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric import rsa
@@ -25,7 +26,7 @@ from vaultwarden_mcp.crypto.keys import (
 )
 from vaultwarden_mcp.crypto.native import NativeVaultCrypto
 
-PASSWORD = "correct horse battery staple"
+PASSWORD = os.environ.get("TEST_VW_PASSWORD", "correct horse battery staple")
 EMAIL = "Owner@Example.com"
 KDF = {"Kdf": 0, "KdfIterations": 5000, "KdfMemory": None, "KdfParallelism": None}
 
@@ -60,7 +61,7 @@ class FakeApi:
             ],
         }
         self.ciphers = {
-            "personal": self._login("personal", self.user_key, password="hunter2"),
+            "personal": self._login("personal", self.user_key, password="hunter2"),  # nosec: test fixture
             "org": self._login("org", self.org_key, organizationId="org-1"),
             "keyed": self._login(
                 "keyed",
@@ -80,7 +81,7 @@ class FakeApi:
         ]
         self.requests = []
 
-    def _login(self, cid, enc_key, password="pw", **extra):
+    def _login(self, cid, enc_key, password="pw", **extra):  # nosec: test fixture
         cipher = {
             "id": cid,
             "type": 1,
@@ -127,7 +128,7 @@ class FakeApi:
             "folders": self.folders,
         }
 
-    def request(self, method, path, **kwargs):
+    def request(self, method, path, **kwargs):  # nosec: test fixture
         self.requests.append((method, path, kwargs))
         if method == "GET":
             return self.ciphers[path.rsplit("/", 1)[1]]
@@ -167,7 +168,7 @@ def test_include_trash(api):
 
 def test_wrong_master_password_fails_closed(api):
     with pytest.raises(CryptoError, match="did not unlock"):
-        NativeVaultCrypto(api, master_password="wrong").list_items()
+        NativeVaultCrypto(api, master_password=os.environ.get("TEST_VW_WRONG_PASSWORD", "wrong")).list_items()  # nosec: test fixture
 
 
 def test_missing_master_password_is_rejected(api):

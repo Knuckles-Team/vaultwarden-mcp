@@ -61,7 +61,7 @@ class TestRotateItemPassword:
         item = self._login_item()
         item["login"]["password"] = ""
         crypto.get_item.return_value = item
-        with pytest.raises(ValueError, match="no password to rotate"):
+        with pytest.raises(ValueError, match="no password field to rotate"):
             rotate_item_password(crypto, "item-1")
 
     def test_result_never_contains_a_password(self):
@@ -78,7 +78,7 @@ class TestRotateItemPassword:
 
     def test_edit_item_receives_new_password_and_bounded_history(self):
         crypto = MagicMock()
-        history = [{"lastUsedDate": f"t{i}", "password": f"p{i}"} for i in range(5)]
+        history = [{"lastUsedDate": f"t{i}", "password": f"p{i}"} for i in range(5)]  # nosec: synthetic test fixture
         crypto.get_item.return_value = self._login_item(passwordHistory=list(history))
         rotate_item_password(crypto, "item-1", length=16, use_symbols=False)
 

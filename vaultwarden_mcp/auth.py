@@ -115,7 +115,7 @@ def get_client() -> VaultwardenApi:
                     subject_token=subject_token,
                     http_client=http_client,
                 )
-            logger.info("Using OIDC delegated token")
+            logger.info("Using OIDC delegated credentials")
             _client = VaultwardenApi(
                 base_url=runtime.endpoint,
                 tls_profile=runtime.tls,
