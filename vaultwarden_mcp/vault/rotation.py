@@ -78,7 +78,7 @@ def rotate_item_password(
     login: VaultRecord = dict(item.get("login") or {})
     old_password = login.get("password")
     if not old_password:
-        raise ValueError(f"item {item_id!r} has no password to rotate")
+        raise ValueError(f"item {item_id!r} has no password field to rotate")
 
     revision_date = _now_iso()
     history: list[VaultRecord] = list(item.get("passwordHistory") or [])

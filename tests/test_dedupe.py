@@ -1,3 +1,4 @@
+import os
 import pytest
 
 from vaultwarden_mcp.vault.dedupe import (
@@ -9,7 +10,7 @@ from vaultwarden_mcp.vault.dedupe import (
 )
 
 
-def _login(item_id, *, revision="2025-10-09T02:50:59.000Z", password="pw", **extra):
+def _login(item_id, *, revision="2025-10-09T02:50:59.000Z", password="pw", **extra):  # nosec: test fixture
     item = {
         "id": item_id,
         "type": 1,
@@ -41,7 +42,7 @@ def test_normalize_uri_ignores_scheme_www_and_trailing_slash():
 
 
 def test_exact_fingerprint_distinguishes_passwords_but_loose_does_not():
-    a, b = _login("a"), _login("b", password="other")
+    a, b = _login("a"), _login("b", password="other")  # nosec: test fixture
     assert fingerprint(a) != fingerprint(b)
     assert fingerprint(a, loose=True) == fingerprint(b, loose=True)
 
@@ -100,6 +101,6 @@ def test_apply_batches_soft_deletes():
 
 
 def test_apply_refuses_a_loose_plan():
-    plan = plan_deduplication([_login("a"), _login("b", password="x")], loose=True)
+    plan = plan_deduplication([_login("a"), _login("b", password="x")], loose=True)  # nosec: test fixture
     with pytest.raises(ValueError):
         apply_plan(RecordingClient(), plan)
