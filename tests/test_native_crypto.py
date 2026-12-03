@@ -61,7 +61,7 @@ class FakeApi:
             ],
         }
         self.ciphers = {
-            "personal": self._login("personal", self.user_key, password="hunter2"),  # nosec: test fixture
+            "personal": self._login("personal", self.user_key, password="hunter2"),  # nosec: test fixture  # sanitizer:ignore - synthetic test fixture
             "org": self._login("org", self.org_key, organizationId="org-1"),
             "keyed": self._login(
                 "keyed",
