@@ -448,5 +448,31 @@ def test_rsa_wrap_roundtrip():
     assert decrypt_rsa(str(wrapped), private_key) == b"\x01" * 64
 
 
+def test_default_rsa_wrap_is_type_three():
+    # spec: CONN-VAULTWARDEN-MCP-CONNECTOR-CONTENT-R003
+    private_key = load_der_private_key(
+        base64.b64decode(RSA_TEST_KEY_DER_B64), password=None
+    )
+    wrapped = encrypt_rsa(b"\x01" * 64, private_key.public_key())
+    assert wrapped.enc_type == EncryptionType.RSA2048_OAEP_SHA256_B64
+    assert str(wrapped).startswith("3.")
+    assert decrypt_rsa(str(wrapped), private_key) == b"\x01" * 64
+
+
+def test_explicit_type_four_wrap_roundtrips():
+    # spec: CONN-VAULTWARDEN-MCP-CONNECTOR-CONTENT-R003
+    private_key = load_der_private_key(
+        base64.b64decode(RSA_TEST_KEY_DER_B64), password=None
+    )
+    wrapped = encrypt_rsa(
+        b"\x01" * 64,
+        private_key.public_key(),
+        enc_type=EncryptionType.RSA2048_OAEP_SHA1_B64,
+    )
+    assert wrapped.enc_type == EncryptionType.RSA2048_OAEP_SHA1_B64
+    assert str(wrapped).startswith("4.")
+    assert decrypt_rsa(str(wrapped), private_key) == b"\x01" * 64
+
+
 def test_keys_are_redacted_in_repr():
     assert "redacted" in repr(SymmetricKey.generate())

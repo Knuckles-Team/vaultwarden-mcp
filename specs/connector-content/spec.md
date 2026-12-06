@@ -26,18 +26,30 @@ The fleet operator and the engine rely on this behaviour of `vaultwarden-mcp`: `
 
 1. **Given** the `vaultwarden-mcp` connector built from the default branch, **When** `tests/test_default_content_surfaces.py::test_default_content_surfaces` runs, **Then** `resources/list` includes `skill://` and `ontology://`; `prompts/list` includes each packaged prompt.
 
+### User Story 2 - Safe default RSA wrap (Priority: P1)
+
+The fleet operator relies on this behaviour of `vaultwarden-mcp`: key wraps the connector produces default to RSA-OAEP with SHA-256 (EncString type 3). A SHA-1 type-4 wrap appears only when a caller asks for it explicitly. It is proven independently of the other stories.
+
+**Acceptance Scenarios**:
+
+1. **Given** the connector's RSA wrap primitive, **When** `tests/test_crypto_vectors.py::test_default_rsa_wrap_is_type_three` runs, **Then** a wrap produced without an `enc_type` argument carries EncString type 3 and round-trips through `decrypt_rsa`.
+2. **Given** a caller that needs the legacy format, **When** `tests/test_crypto_vectors.py::test_explicit_type_four_wrap_roundtrips` runs, **Then** an explicit type-4 request produces a SHA-1 wrap that round-trips through `decrypt_rsa`.
+
 ### Edge Cases
 
 - The vendor service is unreachable or rejects the credential: the connector returns the SDK typed error and never a partial result.
 - An argument outside the documented inputs is refused with the SDK typed refusal and causes no effect on the vendor service.
+- A caller that omits the `enc_type` argument never receives a SHA-1 wrap; only an explicit type-4 request does.
 
 ## Requirements
 
 - **FR-001**: Default content. Rows: `CONN-VAULTWARDEN-MCP-CONNECTOR-CONTENT-R001`.
+- **FR-002**: RSA-OAEP SHA-256 default wrap. Rows: `CONN-VAULTWARDEN-MCP-CONNECTOR-CONTENT-R003`.
 
 ## Success Criteria
 
 - **SC-001**: `resources/list` includes `skill://` and `ontology://`; `prompts/list` includes each packaged prompt. Rows: `CONN-VAULTWARDEN-MCP-CONNECTOR-CONTENT-R001`.
+- **SC-002**: A default RSA wrap carries EncString type 3; an explicit type-4 request still yields a SHA-1 wrap. Rows: `CONN-VAULTWARDEN-MCP-CONNECTOR-CONTENT-R003`.
 
 ## Assumptions
 
@@ -49,3 +61,4 @@ The fleet operator and the engine rely on this behaviour of `vaultwarden-mcp`: `
 | Label | Rows | Design section | Test ID | Evidence |
 |---|---|---|---|---|
 | FR-001 | `CONN-VAULTWARDEN-MCP-CONNECTOR-CONTENT-R001` | plan.md Production caller chain | T-001 | tests/test_default_content_surfaces.py::test_default_content_surfaces |
+| FR-002 | `CONN-VAULTWARDEN-MCP-CONNECTOR-CONTENT-R003` | plan.md RSA-OAEP SHA-256 default wrap | T-003 | tests/test_crypto_vectors.py::test_default_rsa_wrap_is_type_three |
