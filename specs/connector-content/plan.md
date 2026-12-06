@@ -206,13 +206,23 @@ None. The rows depend only on the published `scion-sdk` package, which the conne
 
 ### Adoption of scion-sdk 0.10.0 (CONN-VAULTWARDEN-MCP-CONNECTOR-CONTENT-R002)
 
-- Owner. This repository, the import lines named in `CONN-VAULTWARDEN-MCP-CONNECTOR-CONTENT-R002`. The paths belong to scion-sdk.
-- Cohesion. The import edits, the pin and the lock change together and sit in one change.
-- Dependency direction. The connector imports public modules of the SDK units; no import points to a private module.
-- Interface depth. The connector uses the public surface only.
-- Special cases. None. Every removed path takes the same replacement, with no alias.
-- State. None.
-- Environment. None. The pin is package metadata, not environment code.
+- **Owner.** This repository, the import lines named in `CONN-VAULTWARDEN-MCP-CONNECTOR-CONTENT-R002`. The paths belong to scion-sdk.
+- **Cohesion.** The import edits, the pin and the lock change together and sit in one change.
+- **Dependency direction.** The connector imports public modules of the SDK units; no import points to a private module.
+- **Interface depth.** The connector uses the public surface only.
+- **Special cases.** None. Every removed path takes the same replacement, with no alias.
+- **State.** None.
+- **Environment.** None. The pin is package metadata, not environment code.
+
+### RSA-OAEP SHA-256 default wrap (CONN-VAULTWARDEN-MCP-CONNECTOR-CONTENT-R003)
+
+- **Owner.** This repository, `encrypt_rsa` in `vaultwarden_mcp/crypto/encstring.py`. The wrap types belong to the package's EncString module.
+- **Cohesion.** The default edit, the bound tests and the AGENTS.md limitation note change together and sit in one change.
+- **Dependency direction.** The edit stays inside the module; no new import and no call direction changes.
+- **Interface depth.** The public surface stays `encrypt_rsa(plaintext, public_key, enc_type)`. Its call sites today are `tests/test_native_crypto.py` and `tests/test_crypto_vectors.py`.
+- **Special cases.** None. The legacy type-4 path runs the same code with an explicit argument.
+- **State.** None.
+- **Environment.** None.
 
 ## Phase 2: Task approach
 

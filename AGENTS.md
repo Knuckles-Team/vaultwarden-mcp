@@ -332,8 +332,9 @@ is what Dependabot flags. Rules:
 - `vaultwarden_mcp/crypto/encstring.py` carries one `# nosec B303`. Bitwarden's
   EncString type 4 (`Rsa2048_OaepSha1_B64`) is RSA-OAEP with SHA-1, and organization keys
   on real servers are still wrapped that way, so unwrapping them requires SHA-1 inside
-  OAEP. The package never produces new SHA-1 wraps unless a caller explicitly asks for
-  type 4, and SHA-1 is not used as a standalone digest anywhere.
+  OAEP. New wraps default to type 3 (SHA-256), so the package never produces a SHA-1 wrap
+  unless a caller explicitly asks for type 4, and SHA-1 is not used as a standalone digest
+  anywhere.
 
 ## Specs: extend first
 

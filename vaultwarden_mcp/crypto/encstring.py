@@ -8,6 +8,8 @@ Interoperable with ``bitwarden/sdk-internal`` ``bitwarden-crypto``:
 * type 0 ``AesCbc256_B64`` — ``0.iv|data`` with no MAC. Only accepted when a caller opts in
   for unwrapping a legacy user key; never produced.
 * types 3/4 ``Rsa2048_OaepSha256_B64`` / ``Rsa2048_OaepSha1_B64`` — RSA-OAEP key wraps.
+  Every new wrap uses type 3; type 4 is produced only on an explicit request for legacy
+  interop.
 * types 5/6 — deprecated MAC'd RSA variants; decrypted like 3/4, never produced.
 """
 
@@ -244,9 +246,14 @@ def decrypt_rsa(value: str | EncString, private_key: RSAPrivateKey) -> bytes:
 def encrypt_rsa(
     plaintext: bytes,
     public_key: RSAPublicKey,
-    enc_type: EncryptionType = EncryptionType.RSA2048_OAEP_SHA1_B64,
+    enc_type: EncryptionType = EncryptionType.RSA2048_OAEP_SHA256_B64,
 ) -> EncString:
-    """Wrap bytes (normally a key) for a recipient's RSA public key."""
+    """Wrap bytes (normally a key) for a recipient's RSA public key.
+
+    The default is type 3, RSA-OAEP with SHA-256. A type-4 SHA-1 wrap is produced only
+    when the caller passes ``EncryptionType.RSA2048_OAEP_SHA1_B64`` explicitly, for
+    interop with legacy organization-key wraps.
+    """
     if enc_type not in {
         EncryptionType.RSA2048_OAEP_SHA256_B64,
         EncryptionType.RSA2048_OAEP_SHA1_B64,

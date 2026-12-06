@@ -12,6 +12,7 @@ from cryptography.hazmat.primitives.asymmetric import rsa
 from vaultwarden_mcp.crypto.base import VaultCrypto
 from vaultwarden_mcp.crypto.encstring import (
     CryptoError,
+    EncryptionType,
     SymmetricKey,
     decrypt_string,
     encrypt_bytes,
@@ -54,8 +55,13 @@ class FakeApi:
             "organizations": [
                 {
                     "id": "org-1",
+                    # Real servers still wrap org keys as type 4; ask for it explicitly.
                     "key": str(
-                        encrypt_rsa(self.org_key.to_bytes(), private.public_key())
+                        encrypt_rsa(
+                            self.org_key.to_bytes(),
+                            private.public_key(),
+                            enc_type=EncryptionType.RSA2048_OAEP_SHA1_B64,
+                        )
                     ),
                 }
             ],
