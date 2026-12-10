@@ -140,7 +140,8 @@ def test_user_requests_without_an_api_key_fail_clearly():
 
 def test_admin_requests_log_in_with_the_admin_token_cookie():
     client = _client(
-        [(303, b"", True), (200, [{"id": "u1"}], False)], admin_token=os.environ.get("TEST_VW_ADMIN_TOKEN", "admin-secret")  # nosec
+        [(303, b"", True), (200, [{"id": "u1"}], False)],
+        admin_token=os.environ.get("TEST_VW_ADMIN_TOKEN", "admin-secret"),
     )
     assert client.request("GET", "admin/users", auth="admin") == [{"id": "u1"}]
     login, users = client.session.calls
@@ -149,14 +150,19 @@ def test_admin_requests_log_in_with_the_admin_token_cookie():
 
 
 def test_a_rejected_admin_token_raises():
-    client = _client([(200, b"<html>login</html>", False)], admin_token=os.environ.get("TEST_VW_ADMIN_TOKEN", "wrong"))  # nosec
+    client = _client(
+        [(200, b"<html>login</html>", False)],
+        admin_token=os.environ.get("TEST_VW_ADMIN_TOKEN", "wrong"),
+    )
     with pytest.raises(VaultwardenApiError, match="admin token"):
         client.request("GET", "admin/users", auth="admin")
 
 
 def test_soft_delete_uses_put():
     client = _client(
-        [TOKEN, (200, b"", False)], client_id="user.1", client_secret=os.environ.get("TEST_VW_CLIENT_SECRET", "secret-value")  # nosec
+        [TOKEN, (200, b"", False)],
+        client_id="user.1",
+        client_secret=os.environ.get("TEST_VW_CLIENT_SECRET", "secret-value"),
     )
     client.soft_delete_ciphers(["a", "b"])
     method, url, kwargs = client.session.calls[1]
@@ -165,7 +171,11 @@ def test_soft_delete_uses_put():
 
 
 def test_credentials_are_redacted():
-    assert "secret" not in repr(VaultwardenCredentials(client_secret=os.environ.get("TEST_VW_CLIENT_SECRET", "secret")))  # nosec
+    assert "secret" not in repr(
+        VaultwardenCredentials(
+            client_secret=os.environ.get("TEST_VW_CLIENT_SECRET", "secret")
+        )
+    )
 
 
 def test_governed_client_is_built_with_real_sdk_options():

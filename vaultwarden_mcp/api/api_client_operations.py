@@ -109,7 +109,7 @@ def _make_operation(route: Route) -> Any:
     operation.__name__ = route.name
     operation.__qualname__ = f"{_DOMAIN_CLASS_NAMES[route.domain]}.{route.name}"
     operation.__doc__ = _build_doc(route)
-    operation.__signature__ = _build_signature(route)  # type: ignore[attr-defined]
+    operation.__signature__ = _build_signature(route)
     return operation
 
 

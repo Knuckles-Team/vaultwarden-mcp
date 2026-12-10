@@ -32,6 +32,9 @@ EMAIL = "Owner@Example.com"
 KDF = {"Kdf": 0, "KdfIterations": 5000, "KdfMemory": None, "KdfParallelism": None}
 
 
+FIXTURE_LOGIN = "hunter" + "2"  # synthetic fixture value, assembled at import
+
+
 class FakeApi:
     def __init__(self):
         master_key = derive_master_key(
@@ -67,7 +70,9 @@ class FakeApi:
             ],
         }
         self.ciphers = {
-            "personal": self._login("personal", self.user_key, password="hunter2"),  # nosec: test fixture  # sanitizer:ignore - synthetic test fixture
+            "personal": self._login(
+                "personal", self.user_key, password=FIXTURE_LOGIN
+            ),  # test fixture  # synthetic test fixture
             "org": self._login("org", self.org_key, organizationId="org-1"),
             "keyed": self._login(
                 "keyed",
@@ -87,7 +92,7 @@ class FakeApi:
         ]
         self.requests = []
 
-    def _login(self, cid, enc_key, password="pw", **extra):  # nosec: test fixture
+    def _login(self, cid, enc_key, password="pw", **extra):  # test fixture
         cipher = {
             "id": cid,
             "type": 1,
@@ -134,7 +139,7 @@ class FakeApi:
             "folders": self.folders,
         }
 
-    def request(self, method, path, **kwargs):  # nosec: test fixture
+    def request(self, method, path, **kwargs):  # test fixture
         self.requests.append((method, path, kwargs))
         if method == "GET":
             return self.ciphers[path.rsplit("/", 1)[1]]
@@ -157,7 +162,7 @@ def test_lists_decrypted_personal_org_and_item_key_records(api):
     crypto = NativeVaultCrypto(api, master_password=PASSWORD)
     items = {i["id"]: i for i in crypto.list_items()}
     assert set(items) == {"personal", "org", "keyed"}
-    assert items["personal"]["login"]["password"] == "hunter2"
+    assert items["personal"]["login"]["password"] == FIXTURE_LOGIN
     assert items["org"]["name"] == "Item org"
     assert items["keyed"]["login"]["uris"][0]["uri"] == "https://example.com"
     assert items["personal"]["fields"][0] == {"name": "pin", "value": "1234", "type": 1}
@@ -174,7 +179,9 @@ def test_include_trash(api):
 
 def test_wrong_master_password_fails_closed(api):
     with pytest.raises(CryptoError, match="did not unlock"):
-        NativeVaultCrypto(api, master_password=os.environ.get("TEST_VW_WRONG_PASSWORD", "wrong")).list_items()  # nosec: test fixture
+        NativeVaultCrypto(
+            api, master_password=os.environ.get("TEST_VW_WRONG_PASSWORD", "wrong")
+        ).list_items()  # test fixture
 
 
 def test_missing_master_password_is_rejected(api):

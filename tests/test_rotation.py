@@ -78,7 +78,9 @@ class TestRotateItemPassword:
 
     def test_edit_item_receives_new_password_and_bounded_history(self):
         crypto = MagicMock()
-        history = [{"lastUsedDate": f"t{i}", "password": f"p{i}"} for i in range(5)]  # nosec: synthetic test fixture
+        history = [
+            {"lastUsedDate": f"t{i}", "password": f"p{i}"} for i in range(5)
+        ]  # synthetic test fixture
         crypto.get_item.return_value = self._login_item(passwordHistory=list(history))
         rotate_item_password(crypto, "item-1", length=16, use_symbols=False)
 

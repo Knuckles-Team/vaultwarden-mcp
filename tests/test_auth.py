@@ -84,7 +84,9 @@ def test_missing_endpoint_is_rejected():
 
 
 def test_native_backend_requires_a_master_password():
-    runtime = _runtime(CLIENT_ID="user.1", CLIENT_SECRET=os.environ.get("TEST_VW_CLIENT_SECRET", "s"))
+    runtime = _runtime(
+        CLIENT_ID="user.1", CLIENT_SECRET=os.environ.get("TEST_VW_CLIENT_SECRET", "s")
+    )
     with (
         patch(
             "vaultwarden_mcp.auth.resolve_provider_runtime_profile",
@@ -98,7 +100,7 @@ def test_native_backend_requires_a_master_password():
 
 
 def test_unknown_backend_selector_is_rejected():
-    runtime = _runtime(MASTER_PASSWORD=os.environ.get("TEST_VW_MASTER_PASSWORD", "pw"))  # nosec
+    runtime = _runtime(MASTER_PASSWORD=os.environ.get("TEST_VW_MASTER_PASSWORD", "pw"))
     runtime.selectors = MappingProxyType({"CRYPTO_BACKEND": "mystery"})
     with (
         patch(
