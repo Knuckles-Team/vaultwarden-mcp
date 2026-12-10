@@ -16,8 +16,8 @@ from vaultwarden_mcp.crypto.bw_cli import BwCliError, BwCliVaultCrypto
 
 SERVER_URL = "https://vault.example.com"
 CLIENT_ID = "user.client-id-1234"
-CLIENT_SECRET = os.environ.get("TEST_VW_CLIENT_SECRET", "example-client-credential")  # nosec
-MASTER_PASSWORD = os.environ.get("TEST_VW_PASSWORD", "correct horse battery staple")  # nosec
+CLIENT_SECRET = os.environ.get("TEST_VW_CLIENT_SECRET", "example-client-credential")
+MASTER_PASSWORD = os.environ.get("TEST_VW_PASSWORD", "correct horse battery staple")
 
 Predicate = Callable[[list[str]], bool]
 
@@ -84,7 +84,7 @@ def make_backend(runner: ScriptedRunner, **overrides: object) -> BwCliVaultCrypt
         "runner": runner,
     }
     kwargs.update(overrides)
-    return BwCliVaultCrypto(**kwargs)  # type: ignore[arg-type]
+    return BwCliVaultCrypto(**kwargs)
 
 
 # -- constructor validation -----------------------------------------------------------
