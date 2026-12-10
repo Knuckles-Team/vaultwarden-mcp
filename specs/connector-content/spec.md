@@ -9,6 +9,7 @@ The `vaultwarden-mcp` server serves its packaged skills, prompts and ontology to
 ## Delivery mapping
 
 Component: vaultwarden-mcp connector
+Part: conn.security.vaultwarden-mcp — vaultwarden-mcp
 
 Code: ../../vaultwarden_mcp/__init__.py
 
