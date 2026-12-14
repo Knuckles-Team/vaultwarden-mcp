@@ -63,3 +63,28 @@ The fleet operator relies on this behaviour of `vaultwarden-mcp`: key wraps the 
 |---|---|---|---|---|
 | FR-001 | `CONN-VAULTWARDEN-MCP-CONNECTOR-CONTENT-R001` | plan.md Production caller chain | T-001 | tests/test_default_content_surfaces.py::test_default_content_surfaces |
 | FR-002 | `CONN-VAULTWARDEN-MCP-CONNECTOR-CONTENT-R003` | plan.md RSA-OAEP SHA-256 default wrap | T-003 | tests/test_crypto_vectors.py::test_default_rsa_wrap_is_type_three |
+
+## Cross-connector use cases
+
+The vaultwarden-mcp connector's served record classes join with the classes other fleet connectors serve through the identities below. Each competency question joins a class this connector serves with a declared core class the fleet's queries read.
+
+### CQ-1 Which served vaultwarden server records do the fleet's server queries cover?
+
+- Join keys: the served vaultwarden server identity to the server catalog it rolls up onto.
+- OWL: :VaultwardenServer rdfs:subClassOf core:Server.
+- SHACL: every served vaultwarden server resolves to its declared core:Server parent.
+- UQL: SELECT ?x WHERE { ?x a vaultwarden:VaultwardenServer }.
+
+### CQ-2 Which served vaultwarden item records do the fleet's credential queries cover?
+
+- Join keys: the served vaultwarden item identity to the credential catalog it rolls up onto.
+- OWL: :VaultwardenItem rdfs:subClassOf core:Credential.
+- SHACL: every served vaultwarden item resolves to its declared core:Credential parent.
+- UQL: SELECT ?x WHERE { ?x a vaultwarden:VaultwardenItem }.
+
+### CQ-3 Which served vaultwarden folder records do the fleet's collection queries cover?
+
+- Join keys: the served vaultwarden folder identity to the collection catalog it rolls up onto.
+- OWL: :VaultwardenFolder rdfs:subClassOf core:Collection.
+- SHACL: every served vaultwarden folder resolves to its declared core:Collection parent.
+- UQL: SELECT ?x WHERE { ?x a vaultwarden:VaultwardenFolder }.
