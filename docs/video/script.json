@@ -1,0 +1,37 @@
+{
+  "topic": "vaultwarden-mcp — the connector serves its packaged content",
+  "voice": "af_heart",
+  "speed": 165,
+  "sentences": [
+    {
+      "beat": "hook",
+      "source": "README.md",
+      "text": "No tool takes an action argument."
+    },
+    {
+      "beat": "framing",
+      "source": "README.md",
+      "text": "vaultwarden-mcp serves its domain over MCP as an agent-connector-sdk connector."
+    },
+    {
+      "beat": "tools",
+      "source": "README.md",
+      "text": "Per-tool toggles — enable or disable each tool domain with environment switches."
+    },
+    {
+      "beat": "tools",
+      "source": "README.md",
+      "text": "Each tool is action-routed: pass an action and a JSON params_json payload."
+    },
+    {
+      "beat": "connect",
+      "source": "README.md",
+      "text": "Every image embeds the medulla[full] engine."
+    },
+    {
+      "beat": "start",
+      "source": "README.md",
+      "text": "Environment Variables for the shape of that profile."
+    }
+  ]
+}
