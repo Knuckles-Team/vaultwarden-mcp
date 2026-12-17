@@ -17,3 +17,4 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Tasks run p
 - [ ] T011 [US1] CONN-VAULTWARDEN-MCP-CONNECTOR-CONTENT-R010 Vaultwarden organization administrator agent.
 - [ ] T012 [US1] CONN-VAULTWARDEN-MCP-CONNECTOR-CONTENT-R011 Vaultwarden server administrator agent.
 - [ ] T013 [US1] CONN-VAULTWARDEN-MCP-CONNECTOR-CONTENT-R012 Vaultwarden vault curator agent: every credential has one current, correctly filed item and no duplicates.
+- [ ] T014 [US1] CONN-VAULTWARDEN-MCP-CONNECTOR-CONTENT-R013 Every hand-written tool states its effect: read, write or destructive.
