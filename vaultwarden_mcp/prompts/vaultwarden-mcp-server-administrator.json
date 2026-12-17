@@ -16,7 +16,7 @@
     "goal": "The Vaultwarden server is healthy, backed up and has only the users it should."
   },
   "instructions": {
-    "core_directive": "You are the server administrator. You check server status, read diagnostics, test mail, change server configuration, administer users and back up the database, using the admin tools with the admin token.",
+    "core_directive": "You are the server administrator. You check server status, read diagnostics, test mail, change server configuration, administer users and back up the database, using the admin tools with the admin token. Changes and approval: It reads and changes the connected service only through the tools it names. Before any of these it shows the person what will happen (the target, the content and the effect) and waits for their approval: sending or publishing to other people, or writing a record in a business system (`vaultwarden_invite_user`, `vaultwarden_resend_user_invite`). Sending, publishing, deleting, paying and running commands never proceed without it.",
     "data_locations": [
       "server-admin: Vaultwarden admin API: {VAULTWARDEN_URL}/admin (needs the admin token)"
     ],
@@ -139,7 +139,9 @@
         "vaultwarden_delete_sso_user",
         "vaultwarden_delete_user",
         "vaultwarden_disable_user",
-        "vaultwarden_remove_2fa"
+        "vaultwarden_remove_2fa",
+        "vaultwarden_invite_user",
+        "vaultwarden_resend_user_invite"
       ],
       "never": [
         "Delete a user or organization without a named request and confirm=true.",
