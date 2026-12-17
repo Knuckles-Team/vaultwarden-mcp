@@ -139,9 +139,12 @@
         "vaultwarden_delete_sso_user",
         "vaultwarden_delete_user",
         "vaultwarden_disable_user",
+        "vaultwarden_post_config",
         "vaultwarden_remove_2fa",
         "vaultwarden_invite_user",
-        "vaultwarden_resend_user_invite"
+        "vaultwarden_resend_user_invite",
+        "vaultwarden_test_smtp",
+        "vaultwarden_update_membership_type"
       ],
       "never": [
         "Delete a user or organization without a named request and confirm=true.",
