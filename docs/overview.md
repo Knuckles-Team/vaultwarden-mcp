@@ -31,6 +31,36 @@ This project follows the standardized agent-package pattern:
 - **A2A Agent Server**: a Pydantic-AI graph agent (console script `vaultwarden-agent`)
   that calls the MCP tool surface and exposes an AG-UI web interface.
 
+### HTTP transport and authentication
+
+`vaultwarden_mcp/api/api_client_base.py` (`VaultwardenApiBase`) owns HTTP transport and authentication. It never follows redirects, stays pinned to the configured origin and bounds response size and time. Each request uses one of three auth modes:
+
+- `user`: a bearer token from the account's personal API key (`grant_type=client_credentials`), cached until shortly before expiry and renewed once on a `401`;
+- `admin`: the `VW_ADMIN` session cookie issued after posting the instance admin token to `/admin`;
+- `none`: public endpoints (`/alive`, `/api/version`, `/api/config`, prelogin).
+
+`api/_operation_manifest.py` derives a fully typed parameter schema per operation from the route catalog in `api/_routes.py`. It is consumed when `MCP_TOOL_MODE=verbose` to synthesize one MCP tool per operation instead of a generic `params_json` fallback.
+
+### Soft versus permanent removal
+
+`PUT /api/ciphers/delete` moves items to trash (recoverable for 30 days) and is the only bulk-remove route this package's tools call. `POST /api/ciphers/delete` and `DELETE /api/ciphers` are permanent in Vaultwarden and are deliberately not wired to any bulk-remove tool action.
+
+### Decrypted vault backends
+
+The `native` backend does key derivation (PBKDF2-SHA256 or Argon2id) and HKDF stretching, AES-256-CBC with HMAC-SHA256 EncStrings (the MAC is checked before any decryption), and RSA-OAEP unwrap of organization and per-item keys. Only strict type-2 EncStrings are decrypted; anything else passes through unchanged. The `bw_cli` backend delegates key handling to an installed Bitwarden CLI, driving a private per-instance CLI data directory rather than the invoking user's login state, with credentials passed only through the child process environment. Both produce and accept records in the Bitwarden CLI JSON shape, so `vault/dedupe.py` (exact or loose duplicate matching, keep-newest selection, bulk soft-remove apply) behaves identically on either.
+
+### Provider profile fields
+
+| Field | Notes |
+|---|---|
+| `enabled` | Toggles the profile. |
+| `endpoint_ref` | Must resolve to an HTTPS or loopback origin. |
+| `tls_profile` / `tls_profile_ref` | Exactly one of the two: a named trust policy. |
+| `credential_refs.CLIENT_ID` / `CLIENT_SECRET` | The account's personal API key (`client_credentials` grant). Upper-case aliases. |
+| `credential_refs.MASTER_PASSWORD` | Only for decrypted vault operations (`vaultwarden_ciphers_*`, `vaultwarden_folders_*`, maintenance). |
+| `credential_refs.ADMIN_TOKEN` | The plaintext instance admin token, only for the admin tools. |
+| `selector_refs.CRYPTO_BACKEND` | `native` (default) or `bw_cli`. |
+
 ## Concept Registry
 
 This project implements or inherits the following ecosystem concepts. See
