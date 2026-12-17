@@ -241,6 +241,11 @@ None. The constitution check passed.
 ## Production caller chain
 
 - `CONN-VAULTWARDEN-MCP-CONNECTOR-CONTENT-R001`: `vaultwarden-mcp` in `pyproject.toml` runs `scion_sdk.cli:serve`, which builds the server from the `scion_sdk.connector` entry point `vaultwarden_mcp:connector` (`vaultwarden_mcp/__init__.py:62`); the SDK `Connector` then lists the packaged skills, ontology and prompts.
+- `CONN-VAULTWARDEN-MCP-CONNECTOR-CONTENT-R008`: MCP `prompts/list` -> `vaultwarden_mcp/prompts/vaultwarden-mcp-account-owner.json` served by the SDK from the package.
+- `CONN-VAULTWARDEN-MCP-CONNECTOR-CONTENT-R009`: MCP `prompts/list` -> `vaultwarden_mcp/prompts/vaultwarden-mcp-operator.json` served by the SDK from the package.
+- `CONN-VAULTWARDEN-MCP-CONNECTOR-CONTENT-R010`: MCP `prompts/list` -> `vaultwarden_mcp/prompts/vaultwarden-mcp-organization-administrator.json` served by the SDK from the package.
+- `CONN-VAULTWARDEN-MCP-CONNECTOR-CONTENT-R011`: MCP `prompts/list` -> `vaultwarden_mcp/prompts/vaultwarden-mcp-server-administrator.json` served by the SDK from the package.
+- `CONN-VAULTWARDEN-MCP-CONNECTOR-CONTENT-R012`: MCP `prompts/list` -> `vaultwarden_mcp/prompts/vaultwarden-mcp-vault-curator.json` served by the SDK from the package.
 
 ## Cross-repo seams
 

@@ -12,3 +12,8 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Tasks run p
 - [ ] T006 [US1] CONN-VAULTWARDEN-MCP-CONNECTOR-CONTENT-R006.1 Add the runtime coverage verification: `tests/test_runtime_coverage.py` loads the pinned Vaultwarden API universe fixture and the served tool registry and asserts that every universe operation maps to exactly one served tool; bound test `tests/test_runtime_coverage.py::test_vaultwarden_universe_is_covered` (planned).
 - [ ] T007 [US1] CONN-VAULTWARDEN-MCP-CONNECTOR-CONTENT-R006.2 Regenerate the client and the served surface from the pinned Vaultwarden routes so the 4 method-mismatched bindings match the routes' methods; bound test `tests/test_surface_contracts.py::test_method_mismatches_are_reconciled` (planned).
 - [ ] T008 [US1] CONN-VAULTWARDEN-MCP-CONNECTOR-CONTENT-R007 Serve the surface through the package aggregator: keep the declaration module as the re-export, keep the served surface byte-identical and bind the differential test.
+- [ ] T009 [US1] CONN-VAULTWARDEN-MCP-CONNECTOR-CONTENT-R008 Vaultwarden account owner agent.
+- [ ] T010 [US1] CONN-VAULTWARDEN-MCP-CONNECTOR-CONTENT-R009 Vaultwarden operator agent.
+- [ ] T011 [US1] CONN-VAULTWARDEN-MCP-CONNECTOR-CONTENT-R010 Vaultwarden organization administrator agent.
+- [ ] T012 [US1] CONN-VAULTWARDEN-MCP-CONNECTOR-CONTENT-R011 Vaultwarden server administrator agent.
+- [ ] T013 [US1] CONN-VAULTWARDEN-MCP-CONNECTOR-CONTENT-R012 Vaultwarden vault curator agent: every credential has one current, correctly filed item and no duplicates.

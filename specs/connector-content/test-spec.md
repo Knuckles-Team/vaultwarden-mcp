@@ -7,6 +7,11 @@ Governing spec: [spec.md](spec.md).
 | T-001 | `CONN-VAULTWARDEN-MCP-CONNECTOR-CONTENT-R001` | `tests/test_default_content_surfaces.py::test_default_content_surfaces` (planned) | `resources/list` includes `skill://` and `ontology://`; `prompts/list` includes each packaged prompt. |
 | T-003 | `CONN-VAULTWARDEN-MCP-CONNECTOR-CONTENT-R003` | `tests/test_crypto_vectors.py::test_default_rsa_wrap_is_type_three`; `tests/test_crypto_vectors.py::test_explicit_type_four_wrap_roundtrips` | A default wrap carries type 3 and round-trips; an explicit type-4 request yields a SHA-1 wrap that round-trips; the file's type-0 refusal and type-2 MAC tests keep passing. |
 | T-004 | `CONN-VAULTWARDEN-MCP-CONNECTOR-CONTENT-R004` | `tests/test_kdf_floor.py::test_pbkdf2_floor_policy` | A below-floor PBKDF2 count is refused with `CryptoError`; an at-or-above-floor count derives the master key. |
+| T-005 | `CONN-VAULTWARDEN-MCP-CONNECTOR-CONTENT-R008` | `tests/test_agent_rows.py` | The prompt `vaultwarden-mcp-account-owner` has exactly one row and the row names only tools the prompt holds. |
+| T-006 | `CONN-VAULTWARDEN-MCP-CONNECTOR-CONTENT-R009` | `tests/test_agent_rows.py` | The prompt `vaultwarden-mcp-operator` has exactly one row and the row names only tools the prompt holds. |
+| T-007 | `CONN-VAULTWARDEN-MCP-CONNECTOR-CONTENT-R010` | `tests/test_agent_rows.py` | The prompt `vaultwarden-mcp-organization-administrator` has exactly one row and the row names only tools the prompt holds. |
+| T-008 | `CONN-VAULTWARDEN-MCP-CONNECTOR-CONTENT-R011` | `tests/test_agent_rows.py` | The prompt `vaultwarden-mcp-server-administrator` has exactly one row and the row names only tools the prompt holds. |
+| T-009 | `CONN-VAULTWARDEN-MCP-CONNECTOR-CONTENT-R012` | `tests/test_agent_rows.py` | The prompt `vaultwarden-mcp-vault-curator` has exactly one row and the row names only tools the prompt holds. |
 
 ## Negative and boundary cases
 

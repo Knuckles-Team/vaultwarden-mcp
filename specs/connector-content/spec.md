@@ -46,11 +46,21 @@ The fleet operator relies on this behaviour of `vaultwarden-mcp`: key wraps the 
 
 - **FR-001**: Default content. Rows: `CONN-VAULTWARDEN-MCP-CONNECTOR-CONTENT-R001`.
 - **FR-002**: RSA-OAEP SHA-256 default wrap. Rows: `CONN-VAULTWARDEN-MCP-CONNECTOR-CONTENT-R003`.
+- **FR-003**: Vaultwarden account owner agent. Rows: `CONN-VAULTWARDEN-MCP-CONNECTOR-CONTENT-R008`.
+- **FR-004**: Vaultwarden operator agent. Rows: `CONN-VAULTWARDEN-MCP-CONNECTOR-CONTENT-R009`.
+- **FR-005**: Vaultwarden organization administrator agent. Rows: `CONN-VAULTWARDEN-MCP-CONNECTOR-CONTENT-R010`.
+- **FR-006**: Vaultwarden server administrator agent. Rows: `CONN-VAULTWARDEN-MCP-CONNECTOR-CONTENT-R011`.
+- **FR-007**: Vaultwarden vault curator agent: every credential has one current, correctly filed item and no duplicates. Rows: `CONN-VAULTWARDEN-MCP-CONNECTOR-CONTENT-R012`.
 
 ## Success Criteria
 
 - **SC-001**: `resources/list` includes `skill://` and `ontology://`; `prompts/list` includes each packaged prompt. Rows: `CONN-VAULTWARDEN-MCP-CONNECTOR-CONTENT-R001`.
 - **SC-002**: A default RSA wrap carries EncString type 3; an explicit type-4 request still yields a SHA-1 wrap. Rows: `CONN-VAULTWARDEN-MCP-CONNECTOR-CONTENT-R003`.
+- **SC-003**: The prompt `vaultwarden-mcp-account-owner` is named by exactly one row that states its outcome, tools, changes, approvals and refusals. Rows: `CONN-VAULTWARDEN-MCP-CONNECTOR-CONTENT-R008`.
+- **SC-004**: The prompt `vaultwarden-mcp-operator` is named by exactly one row that states its outcome, tools, changes, approvals and refusals. Rows: `CONN-VAULTWARDEN-MCP-CONNECTOR-CONTENT-R009`.
+- **SC-005**: The prompt `vaultwarden-mcp-organization-administrator` is named by exactly one row that states its outcome, tools, changes, approvals and refusals. Rows: `CONN-VAULTWARDEN-MCP-CONNECTOR-CONTENT-R010`.
+- **SC-006**: The prompt `vaultwarden-mcp-server-administrator` is named by exactly one row that states its outcome, tools, changes, approvals and refusals. Rows: `CONN-VAULTWARDEN-MCP-CONNECTOR-CONTENT-R011`.
+- **SC-007**: The prompt `vaultwarden-mcp-vault-curator` is named by exactly one row that states its outcome, tools, changes, approvals and refusals. Rows: `CONN-VAULTWARDEN-MCP-CONNECTOR-CONTENT-R012`.
 
 ## Assumptions
 
@@ -63,6 +73,11 @@ The fleet operator relies on this behaviour of `vaultwarden-mcp`: key wraps the 
 |---|---|---|---|---|
 | FR-001 | `CONN-VAULTWARDEN-MCP-CONNECTOR-CONTENT-R001` | plan.md Production caller chain | T-001 | tests/test_default_content_surfaces.py::test_default_content_surfaces |
 | FR-002 | `CONN-VAULTWARDEN-MCP-CONNECTOR-CONTENT-R003` | plan.md RSA-OAEP SHA-256 default wrap | T-003 | tests/test_crypto_vectors.py::test_default_rsa_wrap_is_type_three |
+| FR-003 | `CONN-VAULTWARDEN-MCP-CONNECTOR-CONTENT-R008` | [plan.md](plan.md) | T-005 | [test-spec.md](test-spec.md) |
+| FR-004 | `CONN-VAULTWARDEN-MCP-CONNECTOR-CONTENT-R009` | [plan.md](plan.md) | T-006 | [test-spec.md](test-spec.md) |
+| FR-005 | `CONN-VAULTWARDEN-MCP-CONNECTOR-CONTENT-R010` | [plan.md](plan.md) | T-007 | [test-spec.md](test-spec.md) |
+| FR-006 | `CONN-VAULTWARDEN-MCP-CONNECTOR-CONTENT-R011` | [plan.md](plan.md) | T-008 | [test-spec.md](test-spec.md) |
+| FR-007 | `CONN-VAULTWARDEN-MCP-CONNECTOR-CONTENT-R012` | [plan.md](plan.md) | T-009 | [test-spec.md](test-spec.md) |
 
 ## Cross-connector use cases
 
