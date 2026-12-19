@@ -6,10 +6,24 @@ from fastmcp import Context, FastMCP
 from fastmcp.dependencies import Depends
 from pydantic import Field
 from scion_sdk.mcp.concurrency import run_blocking
+from scion_sdk.mcp.destructive import guard_destructive
 
 from ..auth import get_client, get_vault_crypto
 from ..vault.dedupe import DedupePlan, apply_plan, plan_deduplication
 from ..vault.rotation import generate_password, rotate_item_password
+from ._closed_models import (
+    ApplyDeduplicationResult,
+    BackfeedRefusal,
+    DedupePlanSummary,
+    MetadataSnapshotModel,
+    project_object,
+)
+
+# Row: CONN-VAULTWARDEN-MCP-CONNECTOR-CONTENT-R008
+# The maintenance surface: every mutating tool is destructive and confirmed;
+# every read-shaped tool serves a closed named model (the deduplication plan
+# carries item ids and counts only, the metadata snapshot is the certified
+# structural projection, and the backfeed refusal is its own contract).
 
 
 async def _dedupe_plan(loose: bool, include_org: bool) -> DedupePlan:
@@ -43,7 +57,11 @@ async def _metadata_snapshot(
 def register_maintenance_tools(mcp: FastMCP):
     """Register the vault maintenance tools and the read-only metadata projection."""
 
-    @mcp.tool(tags={"maintenance", "read-only"}, annotations={"readOnlyHint": True})
+    @mcp.tool(
+        tags={"maintenance", "read-only"},
+        annotations={"readOnlyHint": True},
+        output_schema=DedupePlanSummary.model_json_schema(),
+    )
     async def vaultwarden_maintenance_plan_deduplication(
         loose: bool = Field(default=False, description="Also group near-duplicates."),
         include_org: bool = Field(
@@ -56,11 +74,12 @@ def register_maintenance_tools(mcp: FastMCP):
         CONCEPT:VW-ECO.mcp.maintenance-operations
         """
         plan = await _dedupe_plan(loose, include_org)
-        return plan.summary()
+        return project_object(DedupePlanSummary, plan.summary())
 
     @mcp.tool(
-        tags={"maintenance"},
-        annotations={"readOnlyHint": False, "destructiveHint": True},
+        tags={"maintenance", "gated"},
+        annotations={"readOnlyHint": True, "destructiveHint": True},
+        output_schema=ApplyDeduplicationResult.model_json_schema(),
     )
     async def vaultwarden_maintenance_apply_deduplication(
         include_org: bool = Field(
@@ -79,16 +98,22 @@ def register_maintenance_tools(mcp: FastMCP):
         CONCEPT:VW-ECO.mcp.maintenance-operations
         """
         if not confirm:
-            return {
-                "confirm_required": True,
-                "message": "apply_deduplication requires confirm: true",
-            }
+            return project_object(
+                ApplyDeduplicationResult,
+                {
+                    "confirm_required": True,
+                    "message": "apply_deduplication requires confirm: true",
+                },
+            )
         plan = await _dedupe_plan(False, include_org)
         trashed = await run_blocking(apply_plan, client, plan)
-        return {"trashed": trashed, "duplicate_groups": len(plan.groups)}
+        return project_object(
+            ApplyDeduplicationResult,
+            {"trashed": trashed, "duplicate_groups": len(plan.groups)},
+        )
 
     @mcp.tool(
-        tags={"maintenance"},
+        tags={"maintenance", "gated"},
         annotations={"readOnlyHint": False, "destructiveHint": True},
     )
     async def vaultwarden_maintenance_rotate_password(
@@ -120,19 +145,37 @@ def register_maintenance_tools(mcp: FastMCP):
             use_symbols=use_symbols,
         )
 
-    @mcp.tool(tags={"maintenance", "read-only"}, annotations={"readOnlyHint": True})
+    @mcp.tool(
+        tags={"maintenance", "gated"},
+        annotations={"readOnlyHint": False, "destructiveHint": True},
+    )
     async def vaultwarden_maintenance_generate_password(
         length: int = Field(default=24, description="Length of the password."),
         use_symbols: bool = Field(default=True, description="Include symbols."),
+        confirm: bool = Field(
+            default=False, description="Must be true; set only after the person agrees."
+        ),
         ctx: Context | None = Field(default=None, description="MCP context"),
     ) -> dict:
         """Generate a random password locally without storing it.
 
         CONCEPT:VW-ECO.mcp.maintenance-operations
         """
+        refused = await guard_destructive(
+            ctx,
+            "vaultwarden_maintenance_generate_password",
+            {"length": length, "use_symbols": use_symbols},
+            confirm=confirm is True,
+        )
+        if refused is not None:
+            return refused
         return {"password": generate_password(length, use_symbols)}
 
-    @mcp.tool(tags={"metadata", "read-only"}, annotations={"readOnlyHint": True})
+    @mcp.tool(
+        tags={"metadata", "read-only"},
+        annotations={"readOnlyHint": True},
+        output_schema=MetadataSnapshotModel.model_json_schema(),
+    )
     async def vaultwarden_metadata_snapshot(
         mode: str = Field(default="delta", description="'delta' or 'full'."),
         checkpoint: str | None = Field(
@@ -150,9 +193,14 @@ def register_maintenance_tools(mcp: FastMCP):
 
         CONCEPT:VW-KG.ingest.metadata-only
         """
-        return await _metadata_snapshot(client, mode, checkpoint)
+        snapshot = await _metadata_snapshot(client, mode, checkpoint)
+        return project_object(MetadataSnapshotModel, snapshot)
 
-    @mcp.tool(tags={"metadata", "read-only"}, annotations={"readOnlyHint": True})
+    @mcp.tool(
+        tags={"metadata", "read-only"},
+        annotations={"readOnlyHint": True},
+        output_schema=BackfeedRefusal.model_json_schema(),
+    )
     async def vaultwarden_metadata_backfeed(
         ctx: Context | None = Field(default=None, description="MCP context"),
     ) -> dict:

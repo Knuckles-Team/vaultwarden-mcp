@@ -34,7 +34,9 @@ def _client() -> MagicMock:
 
 
 def _patch_crypto(monkeypatch, module: str, crypto) -> None:
-    monkeypatch.setattr(f"vaultwarden_mcp.mcp.{module}.get_vault_crypto", lambda: crypto)
+    monkeypatch.setattr(
+        f"vaultwarden_mcp.mcp.{module}.get_vault_crypto", lambda: crypto
+    )
 
 
 @pytest.mark.concept("VW-ECO.mcp.cipher-operations")
@@ -42,19 +44,31 @@ class TestCiphers:
     async def test_list_items(self, monkeypatch):
         fn = await _tool_fn(register_ciphers_tools, "vaultwarden_ciphers_list_items")
         crypto = MagicMock()
-        crypto.list_items.return_value = [{"id": "i1"}]
+        crypto.list_items.return_value = [{"id": "i1", "login": {"password": "x"}}]
         _patch_crypto(monkeypatch, "mcp_ciphers", crypto)
-        result = await fn(include_trash=False)
+        result = await fn(include_trash=False, confirm=True)
         assert result == {"items": [{"id": "i1"}]}
         crypto.list_items.assert_called_once_with(include_trash=False)
+
+    async def test_list_items_refuses_without_confirm(self, monkeypatch):
+        fn = await _tool_fn(register_ciphers_tools, "vaultwarden_ciphers_list_items")
+        crypto = MagicMock()
+        _patch_crypto(monkeypatch, "mcp_ciphers", crypto)
+        result = await fn(include_trash=False, confirm=False)
+        assert result["cancelled"] is True
+        crypto.list_items.assert_not_called()
 
     async def test_get_item(self, monkeypatch):
         fn = await _tool_fn(register_ciphers_tools, "vaultwarden_ciphers_get_item")
         crypto = MagicMock()
-        crypto.get_item.return_value = {"id": "i1", "name": "example"}
+        crypto.get_item.return_value = {
+            "id": "i1",
+            "name": "example",
+            "login": {"password": "x"},
+        }
         _patch_crypto(monkeypatch, "mcp_ciphers", crypto)
-        result = await fn(item_id="i1")
-        assert result == {"item": {"id": "i1", "name": "example"}}
+        result = await fn(item_id="i1", confirm=True)
+        assert result == {"item": {"id": "i1"}}
         crypto.get_item.assert_called_once_with("i1")
 
     async def test_create_item(self, monkeypatch):
@@ -63,7 +77,7 @@ class TestCiphers:
         crypto.create_item.return_value = {"id": "i2"}
         _patch_crypto(monkeypatch, "mcp_ciphers", crypto)
         item = {"type": 1, "name": "n"}
-        result = await fn(item=item)
+        result = await fn(item=item, confirm=True)
         assert result == {"item": {"id": "i2"}}
         crypto.create_item.assert_called_once_with(item)
 
@@ -72,15 +86,15 @@ class TestCiphers:
         crypto = MagicMock()
         crypto.edit_item.return_value = {"id": "i1", "name": "renamed"}
         _patch_crypto(monkeypatch, "mcp_ciphers", crypto)
-        result = await fn(item_id="i1", item={"name": "renamed"})
-        assert result == {"item": {"id": "i1", "name": "renamed"}}
+        result = await fn(item_id="i1", item={"name": "renamed"}, confirm=True)
+        assert result == {"item": {"id": "i1"}}
         crypto.edit_item.assert_called_once_with("i1", {"name": "renamed"})
 
     async def test_move_to_trash(self):
         fn = await _tool_fn(register_ciphers_tools, "vaultwarden_ciphers_move_to_trash")
         client = _client()
         client.soft_delete_ciphers.return_value = {"status": 200}
-        result = await fn(ids=["a", "b"], client=client)
+        result = await fn(ids=["a", "b"], client=client, confirm=True)
         assert result == {"trashed": 2, "result": {"status": 200}}
         client.soft_delete_ciphers.assert_called_once_with(["a", "b"])
 
@@ -99,7 +113,7 @@ class TestFolders:
         crypto = MagicMock()
         crypto.create_folder.return_value = {"id": "f2", "name": "New"}
         _patch_crypto(monkeypatch, "mcp_folders", crypto)
-        result = await fn(name="New")
+        result = await fn(name="New", confirm=True)
         assert result == {"folder": {"id": "f2", "name": "New"}}
         crypto.create_folder.assert_called_once_with("New")
 
@@ -136,8 +150,15 @@ class TestMaintenance:
         fn = await _tool_fn(
             register_maintenance_tools, "vaultwarden_maintenance_generate_password"
         )
-        result = await fn(length=24, use_symbols=True)
+        result = await fn(length=24, use_symbols=True, confirm=True)
         assert len(result["password"]) == 24
+
+    async def test_generate_password_refuses_without_confirm(self):
+        fn = await _tool_fn(
+            register_maintenance_tools, "vaultwarden_maintenance_generate_password"
+        )
+        result = await fn(length=24, use_symbols=True, confirm=False)
+        assert result["cancelled"] is True
 
     async def test_plan_deduplication_ids_only(self, monkeypatch):
         fn = await _tool_fn(
@@ -232,7 +253,9 @@ class TestMaintenance:
         }
         client.server_version.return_value = "1.37.3"
 
-        result = await fn(mode="delta", checkpoint="2026-09-13T00:00:00Z", client=client)
+        result = await fn(
+            mode="delta", checkpoint="2026-09-13T00:00:00Z", client=client
+        )
 
         assert result["contract"] == "vaultwarden.metadata-entities/v1"
         assert result["mode"] == "delta"

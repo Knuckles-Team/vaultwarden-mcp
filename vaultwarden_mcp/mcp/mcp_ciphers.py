@@ -6,49 +6,97 @@ from fastmcp import Context, FastMCP
 from fastmcp.dependencies import Depends
 from pydantic import Field
 from scion_sdk.mcp.concurrency import run_blocking
+from scion_sdk.mcp.destructive import guard_destructive
 
 from ..auth import get_client, get_vault_crypto
+from ._closed_models import CipherItem, CipherItemList, project_object
+
+# Row: CONN-VAULTWARDEN-MCP-CONNECTOR-CONTENT-R008
+# Every cipher tool below is value-bearing (it touches decrypted vault items):
+# each is served destructive, gated behind an explicit confirmation, and the
+# read-shaped ones project their response through a closed named model whose
+# fixed fields never carry vault content.
 
 
 def register_ciphers_tools(mcp: FastMCP):
     """Register the decrypted cipher (vault item) tools."""
 
-    @mcp.tool(tags={"ciphers", "read-only"}, annotations={"readOnlyHint": True})
+    @mcp.tool(
+        tags={"ciphers", "gated"},
+        annotations={"readOnlyHint": True, "destructiveHint": True},
+        output_schema=CipherItemList.model_json_schema(),
+    )
     async def vaultwarden_ciphers_list_items(
         include_trash: bool = Field(
             default=False, description="Include items that are in the trash."
         ),
+        confirm: bool = Field(
+            default=False, description="Must be true; set only after the person agrees."
+        ),
         ctx: Context | None = Field(default=None, description="MCP context"),
     ) -> dict:
-        """List every vault item with its decrypted contents.
+        """List vault items as closed references — ids, type codes and dates only.
 
-        The caller explicitly asked for plaintext, so never log, echo or surface
-        the result anywhere else.
+        The decrypted contents stay in the crypto backend; the served output
+        names each item and nothing else. The caller explicitly confirms a
+        value-bearing read, so never log, echo or surface the result anywhere
+        else.
 
         CONCEPT:VW-ECO.mcp.cipher-operations
         """
+        refused = await guard_destructive(
+            ctx,
+            "vaultwarden_ciphers_list_items",
+            {"include_trash": include_trash},
+            confirm=confirm is True,
+        )
+        if refused is not None:
+            return refused
         crypto = get_vault_crypto()
         items = await run_blocking(crypto.list_items, include_trash=include_trash)
-        return {"items": items}
+        return project_object(CipherItemList, {"items": items})
 
-    @mcp.tool(tags={"ciphers", "read-only"}, annotations={"readOnlyHint": True})
+    @mcp.tool(
+        tags={"ciphers", "gated"},
+        annotations={"readOnlyHint": True, "destructiveHint": True},
+        output_schema=CipherItem.model_json_schema(),
+    )
     async def vaultwarden_ciphers_get_item(
         item_id: str = Field(description="Id of the vault item."),
+        confirm: bool = Field(
+            default=False, description="Must be true; set only after the person agrees."
+        ),
         ctx: Context | None = Field(default=None, description="MCP context"),
     ) -> dict:
-        """Read one vault item with its decrypted contents.
+        """Read one vault item as a closed reference — id, type and dates only.
+
+        The decrypted contents stay in the crypto backend; the served output
+        names the item and nothing else.
 
         CONCEPT:VW-ECO.mcp.cipher-operations
         """
+        refused = await guard_destructive(
+            ctx,
+            "vaultwarden_ciphers_get_item",
+            {"item_id": item_id},
+            confirm=confirm is True,
+        )
+        if refused is not None:
+            return refused
         crypto = get_vault_crypto()
-        return {"item": await run_blocking(crypto.get_item, item_id)}
+        item = await run_blocking(crypto.get_item, item_id)
+        return project_object(CipherItem, {"item": item})
 
     @mcp.tool(
-        tags={"ciphers"}, annotations={"readOnlyHint": False, "destructiveHint": False}
+        tags={"ciphers", "gated"},
+        annotations={"readOnlyHint": False, "destructiveHint": True},
     )
     async def vaultwarden_ciphers_create_item(
         item: dict[str, Any] = Field(
             description="The vault item: type, name and the type-specific fields."
+        ),
+        confirm: bool = Field(
+            default=False, description="Must be true; set only after the person agrees."
         ),
         ctx: Context | None = Field(default=None, description="MCP context"),
     ) -> dict:
@@ -56,29 +104,58 @@ def register_ciphers_tools(mcp: FastMCP):
 
         CONCEPT:VW-ECO.mcp.cipher-operations
         """
+        refused = await guard_destructive(
+            ctx,
+            "vaultwarden_ciphers_create_item",
+            {"item": item},
+            confirm=confirm is True,
+        )
+        if refused is not None:
+            return refused
         crypto = get_vault_crypto()
         return {"item": await run_blocking(crypto.create_item, item)}
 
     @mcp.tool(
-        tags={"ciphers"}, annotations={"readOnlyHint": False, "destructiveHint": False}
+        tags={"ciphers", "gated"},
+        annotations={"readOnlyHint": True, "destructiveHint": True},
+        output_schema=CipherItem.model_json_schema(),
     )
     async def vaultwarden_ciphers_edit_item(
         item_id: str = Field(description="Id of the vault item to change."),
         item: dict[str, Any] = Field(description="The fields to change."),
+        confirm: bool = Field(
+            default=False, description="Must be true; set only after the person agrees."
+        ),
         ctx: Context | None = Field(default=None, description="MCP context"),
     ) -> dict:
         """Change fields of a vault item; the previous password goes to its history.
 
+        The served output is the closed reference of the edited item, never
+        its contents.
+
         CONCEPT:VW-ECO.mcp.cipher-operations
         """
+        refused = await guard_destructive(
+            ctx,
+            "vaultwarden_ciphers_edit_item",
+            {"item_id": item_id},
+            confirm=confirm is True,
+        )
+        if refused is not None:
+            return refused
         crypto = get_vault_crypto()
-        return {"item": await run_blocking(crypto.edit_item, item_id, item)}
+        edited = await run_blocking(crypto.edit_item, item_id, item)
+        return project_object(CipherItem, {"item": edited})
 
     @mcp.tool(
-        tags={"ciphers"}, annotations={"readOnlyHint": False, "destructiveHint": False}
+        tags={"ciphers", "gated"},
+        annotations={"readOnlyHint": False, "destructiveHint": True},
     )
     async def vaultwarden_ciphers_move_to_trash(
         ids: list[str] = Field(min_length=1, description="Ids of the items to trash."),
+        confirm: bool = Field(
+            default=False, description="Must be true; set only after the person agrees."
+        ),
         client=Depends(get_client),
         ctx: Context | None = Field(default=None, description="MCP context"),
     ) -> dict:
@@ -86,5 +163,13 @@ def register_ciphers_tools(mcp: FastMCP):
 
         CONCEPT:VW-ECO.mcp.cipher-operations
         """
+        refused = await guard_destructive(
+            ctx,
+            "vaultwarden_ciphers_move_to_trash",
+            {"ids": ids},
+            confirm=confirm is True,
+        )
+        if refused is not None:
+            return refused
         result = await run_blocking(client.soft_delete_ciphers, ids)
         return {"trashed": len(ids), "result": result}
