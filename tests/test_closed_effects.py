@@ -431,9 +431,7 @@ async def test_no_served_tool_is_read_only_and_destructive(surface):
     for tool, t in sorted(served.items()):
         ann = t.annotations
         assert ann is not None, f"{tool}: no annotations (no declared effect)"
-        assert not (
-            ann.read_only_hint is True and ann.destructive_hint is True
-        ), (
+        assert not (ann.read_only_hint is True and ann.destructive_hint is True), (
             f"{tool}: served read_only_hint True AND destructive_hint True "
             "(contradictory: destructive means nothing when read-only; a "
             "value-bearing read must be read_only_hint False + "
