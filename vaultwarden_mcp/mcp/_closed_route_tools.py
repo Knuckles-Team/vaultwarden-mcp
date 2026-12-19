@@ -11,12 +11,16 @@ tool here serves one of three declared modes:
 * **clean read** (``CLEAN_READ_ROUTES``): ``readOnlyHint: True``, a closed
   named output model, no confirmation gate — the response is provably free
   of vault content and configuration secrets;
-* **conflict read** (a GET route the fleet flagged): ``readOnlyHint: True``
-  as the name-based effect check forces it, ``destructiveHint: True`` on top
-  (the task's no-exceptions rule for value-bearing tools), an explicit
-  ``confirm`` gate through :func:`scion_sdk.mcp.destructive.guard_destructive`
-  and a closed named output model projected in the body, so a new upstream
-  field cannot leak;
+* **conflict read** (a GET route the fleet flagged): a value-bearing read —
+  the response can carry credentials or configuration — served
+  ``readOnlyHint: False`` with ``destructiveHint: True``. Under the MCP spec
+  ``destructiveHint`` means nothing while ``readOnlyHint`` is true, so a
+  value-bearing read that stays annotated read-only is served as a plain
+  read and never prompts; these tools are destructive by the served-effect
+  rule for value-bearing tools. They keep an explicit ``confirm`` gate
+  through :func:`scion_sdk.mcp.destructive.guard_destructive` and a closed
+  named output model projected in the body, so a new upstream field cannot
+  leak;
 * **conflict write** (a write-verb route the fleet flagged):
   ``readOnlyHint: False``, ``destructiveHint: True``, the same ``confirm``
   gate, and the raw response — a destructive tool, so no closed read model
@@ -311,12 +315,15 @@ def register_closed_route_tools(mcp: FastMCP) -> None:
         tags = {entry.domain, OPERATION_TAG, GRANULAR_TAG}
         if gated:
             tags.add(GATED_TAG)
-        if mode == "conflict_read":
-            annotations = {"readOnlyHint": True, "destructiveHint": True}
-        elif mode == "conflict_write":
-            annotations = {"readOnlyHint": False, "destructiveHint": True}
-        else:
+        if mode == "clean_read":
             annotations = {"readOnlyHint": True}
+        else:
+            # Row: CONN-VAULTWARDEN-MCP-CONNECTOR-CONTENT-R008
+            # A value-bearing read and every write are served destructive:
+            # readOnlyHint False + destructiveHint True, never both hints —
+            # destructiveHint means nothing while readOnlyHint is true, so
+            # the double hint would hide the gate behind a read-only lie.
+            annotations = {"readOnlyHint": False, "destructiveHint": True}
         options: dict[str, Any] = {
             "name": f"vaultwarden_{entry.route}",
             "description": _ROUTE_BY_NAME[entry.route].summary

@@ -6,7 +6,7 @@ from fastmcp import Context, FastMCP
 from fastmcp.dependencies import Depends
 from pydantic import Field
 from scion_sdk.mcp.concurrency import run_blocking
-from scion_sdk.mcp.destructive import guard_destructive
+from scion_sdk.mcp.destructive import destructive_operation, guard_destructive
 
 from ..auth import get_client, get_vault_crypto
 from ..vault.dedupe import DedupePlan, apply_plan, plan_deduplication
@@ -20,10 +20,14 @@ from ._closed_models import (
 )
 
 # Row: CONN-VAULTWARDEN-MCP-CONNECTOR-CONTENT-R008
-# The maintenance surface: every mutating tool is destructive and confirmed;
-# every read-shaped tool serves a closed named model (the deduplication plan
-# carries item ids and counts only, the metadata snapshot is the certified
-# structural projection, and the backfeed refusal is its own contract).
+# The maintenance surface: every mutating tool is destructive and confirmed,
+# served readOnlyHint False + destructiveHint True (never both hints:
+# destructiveHint means nothing while readOnlyHint is true); every read-shaped
+# tool serves a closed named model (the deduplication plan carries item ids
+# and counts only, the metadata snapshot is the certified structural
+# projection, and the backfeed refusal is its own contract). The mutating
+# hand tools carry the explicit destructive_operation declaration on the
+# served tool function — a hand-written connector's declaration point.
 
 
 async def _dedupe_plan(loose: bool, include_org: bool) -> DedupePlan:
@@ -78,9 +82,10 @@ def register_maintenance_tools(mcp: FastMCP):
 
     @mcp.tool(
         tags={"maintenance", "gated"},
-        annotations={"readOnlyHint": True, "destructiveHint": True},
+        annotations={"readOnlyHint": False, "destructiveHint": True},
         output_schema=ApplyDeduplicationResult.model_json_schema(),
     )
+    @destructive_operation
     async def vaultwarden_maintenance_apply_deduplication(
         include_org: bool = Field(
             default=False, description="Include organization-owned items."

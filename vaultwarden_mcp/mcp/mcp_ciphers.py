@@ -6,16 +6,20 @@ from fastmcp import Context, FastMCP
 from fastmcp.dependencies import Depends
 from pydantic import Field
 from scion_sdk.mcp.concurrency import run_blocking
-from scion_sdk.mcp.destructive import guard_destructive
+from scion_sdk.mcp.destructive import destructive_operation, guard_destructive
 
 from ..auth import get_client, get_vault_crypto
 from ._closed_models import CipherItem, CipherItemList, project_object
 
 # Row: CONN-VAULTWARDEN-MCP-CONNECTOR-CONTENT-R008
 # Every cipher tool below is value-bearing (it touches decrypted vault items):
-# each is served destructive, gated behind an explicit confirmation, and the
-# read-shaped ones project their response through a closed named model whose
-# fixed fields never carry vault content.
+# each is served destructive (readOnlyHint False, destructiveHint True —
+# never both hints, because destructiveHint means nothing while readOnlyHint
+# is true), gated behind an explicit confirmation, and the read-shaped ones
+# project their response through a closed named model whose fixed fields
+# never carry vault content. Each served tool function carries the explicit
+# destructive_operation declaration — a hand-written connector's declaration
+# point, read from the served tool component.
 
 
 def register_ciphers_tools(mcp: FastMCP):
@@ -23,9 +27,10 @@ def register_ciphers_tools(mcp: FastMCP):
 
     @mcp.tool(
         tags={"ciphers", "gated"},
-        annotations={"readOnlyHint": True, "destructiveHint": True},
+        annotations={"readOnlyHint": False, "destructiveHint": True},
         output_schema=CipherItemList.model_json_schema(),
     )
+    @destructive_operation
     async def vaultwarden_ciphers_list_items(
         include_trash: bool = Field(
             default=False, description="Include items that are in the trash."
@@ -58,9 +63,10 @@ def register_ciphers_tools(mcp: FastMCP):
 
     @mcp.tool(
         tags={"ciphers", "gated"},
-        annotations={"readOnlyHint": True, "destructiveHint": True},
+        annotations={"readOnlyHint": False, "destructiveHint": True},
         output_schema=CipherItem.model_json_schema(),
     )
+    @destructive_operation
     async def vaultwarden_ciphers_get_item(
         item_id: str = Field(description="Id of the vault item."),
         confirm: bool = Field(
@@ -117,9 +123,10 @@ def register_ciphers_tools(mcp: FastMCP):
 
     @mcp.tool(
         tags={"ciphers", "gated"},
-        annotations={"readOnlyHint": True, "destructiveHint": True},
+        annotations={"readOnlyHint": False, "destructiveHint": True},
         output_schema=CipherItem.model_json_schema(),
     )
+    @destructive_operation
     async def vaultwarden_ciphers_edit_item(
         item_id: str = Field(description="Id of the vault item to change."),
         item: dict[str, Any] = Field(description="The fields to change."),

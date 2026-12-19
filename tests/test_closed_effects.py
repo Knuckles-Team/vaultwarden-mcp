@@ -119,11 +119,11 @@ EFFECT_TABLE: dict[str, tuple[bool | None, bool | None]] = {
     "vaultwarden_bulk_restore_members": (False, True),
     "vaultwarden_bulk_revoke_members": (False, True),
     "vaultwarden_ciphers_create_item": (False, True),
-    "vaultwarden_ciphers_edit_item": (True, True),
-    "vaultwarden_ciphers_get_item": (True, True),
-    "vaultwarden_ciphers_list_items": (True, True),
+    "vaultwarden_ciphers_edit_item": (False, True),
+    "vaultwarden_ciphers_get_item": (False, True),
+    "vaultwarden_ciphers_list_items": (False, True),
     "vaultwarden_ciphers_move_to_trash": (False, True),
-    "vaultwarden_config": (True, True),
+    "vaultwarden_config": (False, True),
     "vaultwarden_confirm_emergency_access": (False, True),
     "vaultwarden_confirm_invite": (False, True),
     "vaultwarden_create_organization": (False, True),
@@ -171,83 +171,83 @@ EFFECT_TABLE: dict[str, tuple[bool | None, bool | None]] = {
     "vaultwarden_generate_authenticator": (False, True),
     "vaultwarden_generate_webauthn_challenge": (False, True),
     "vaultwarden_generate_yubikey": (False, True),
-    "vaultwarden_get_all_devices": (True, True),
-    "vaultwarden_get_api_webauthn": (True, True),
-    "vaultwarden_get_attachment": (True, True),
+    "vaultwarden_get_all_devices": (False, True),
+    "vaultwarden_get_api_webauthn": (False, True),
+    "vaultwarden_get_attachment": (False, True),
     "vaultwarden_get_auth_request": (False, True),
     "vaultwarden_get_auth_request_response": (False, True),
-    "vaultwarden_get_auth_requests": (True, True),
-    "vaultwarden_get_auth_requests_pending": (True, True),
-    "vaultwarden_get_auto_enroll_status": (True, True),
-    "vaultwarden_get_billing_metadata": (True, True),
-    "vaultwarden_get_billing_warnings": (True, True),
-    "vaultwarden_get_cipher": (True, True),
-    "vaultwarden_get_cipher_admin": (True, True),
-    "vaultwarden_get_cipher_details": (True, True),
-    "vaultwarden_get_cipher_events": (True, True),
-    "vaultwarden_get_ciphers": (True, True),
-    "vaultwarden_get_collection_users": (True, True),
-    "vaultwarden_get_contacts": (True, True),
-    "vaultwarden_get_device": (True, True),
-    "vaultwarden_get_device_verification_settings": (True, True),
-    "vaultwarden_get_diagnostics_config": (True, True),
-    "vaultwarden_get_diagnostics_http": (True, True),
+    "vaultwarden_get_auth_requests": (False, True),
+    "vaultwarden_get_auth_requests_pending": (False, True),
+    "vaultwarden_get_auto_enroll_status": (False, True),
+    "vaultwarden_get_billing_metadata": (False, True),
+    "vaultwarden_get_billing_warnings": (False, True),
+    "vaultwarden_get_cipher": (False, True),
+    "vaultwarden_get_cipher_admin": (False, True),
+    "vaultwarden_get_cipher_details": (False, True),
+    "vaultwarden_get_cipher_events": (False, True),
+    "vaultwarden_get_ciphers": (False, True),
+    "vaultwarden_get_collection_users": (False, True),
+    "vaultwarden_get_contacts": (False, True),
+    "vaultwarden_get_device": (False, True),
+    "vaultwarden_get_device_verification_settings": (False, True),
+    "vaultwarden_get_diagnostics_config": (False, True),
+    "vaultwarden_get_diagnostics_http": (False, True),
     "vaultwarden_get_dummy_master_password_policy": (False, True),
     "vaultwarden_get_duo": (False, True),
     "vaultwarden_get_email": (False, True),
-    "vaultwarden_get_emergency_access": (True, True),
+    "vaultwarden_get_emergency_access": (False, True),
     "vaultwarden_get_folder": (True, None),
     "vaultwarden_get_folders": (True, None),
-    "vaultwarden_get_grantees": (True, True),
-    "vaultwarden_get_group": (True, True),
-    "vaultwarden_get_group_details": (True, True),
-    "vaultwarden_get_group_members": (True, True),
-    "vaultwarden_get_groups": (True, True),
-    "vaultwarden_get_groups_details": (True, True),
-    "vaultwarden_get_known_device": (True, True),
+    "vaultwarden_get_grantees": (False, True),
+    "vaultwarden_get_group": (False, True),
+    "vaultwarden_get_group_details": (False, True),
+    "vaultwarden_get_group_members": (False, True),
+    "vaultwarden_get_groups": (False, True),
+    "vaultwarden_get_groups_details": (False, True),
+    "vaultwarden_get_known_device": (False, True),
     "vaultwarden_get_master_password_policy": (False, True),
-    "vaultwarden_get_members": (True, True),
-    "vaultwarden_get_org_collection_detail": (True, True),
+    "vaultwarden_get_members": (False, True),
+    "vaultwarden_get_org_collection_detail": (False, True),
     "vaultwarden_get_org_collections": (True, None),
-    "vaultwarden_get_org_collections_details": (True, True),
-    "vaultwarden_get_org_details": (True, True),
+    "vaultwarden_get_org_collections_details": (False, True),
+    "vaultwarden_get_org_details": (False, True),
     "vaultwarden_get_org_domain_sso_verified": (False, True),
-    "vaultwarden_get_org_events": (True, True),
-    "vaultwarden_get_org_export": (True, True),
-    "vaultwarden_get_org_user_mini_details": (True, True),
-    "vaultwarden_get_organization": (True, True),
-    "vaultwarden_get_organization_keys": (True, True),
-    "vaultwarden_get_organization_public_key": (True, True),
-    "vaultwarden_get_plans": (True, True),
-    "vaultwarden_get_policy": (True, True),
-    "vaultwarden_get_public_keys": (True, True),
+    "vaultwarden_get_org_events": (False, True),
+    "vaultwarden_get_org_export": (False, True),
+    "vaultwarden_get_org_user_mini_details": (False, True),
+    "vaultwarden_get_organization": (False, True),
+    "vaultwarden_get_organization_keys": (False, True),
+    "vaultwarden_get_organization_public_key": (False, True),
+    "vaultwarden_get_plans": (False, True),
+    "vaultwarden_get_policy": (False, True),
+    "vaultwarden_get_public_keys": (False, True),
     "vaultwarden_get_recover": (False, True),
     "vaultwarden_get_reset_password_details": (False, True),
-    "vaultwarden_get_self_host_billing_metadata": (True, True),
+    "vaultwarden_get_self_host_billing_metadata": (False, True),
     "vaultwarden_get_send": (False, True),
-    "vaultwarden_get_sends": (True, True),
-    "vaultwarden_get_settings_domains": (True, True),
-    "vaultwarden_get_tasks": (True, True),
-    "vaultwarden_get_twofactor": (True, True),
-    "vaultwarden_get_user": (True, True),
-    "vaultwarden_get_user_by_mail_json": (True, True),
-    "vaultwarden_get_user_collections": (True, True),
-    "vaultwarden_get_user_events": (True, True),
-    "vaultwarden_get_user_json": (True, True),
-    "vaultwarden_get_users_json": (True, True),
+    "vaultwarden_get_sends": (False, True),
+    "vaultwarden_get_settings_domains": (False, True),
+    "vaultwarden_get_tasks": (False, True),
+    "vaultwarden_get_twofactor": (False, True),
+    "vaultwarden_get_user": (False, True),
+    "vaultwarden_get_user_by_mail_json": (False, True),
+    "vaultwarden_get_user_collections": (False, True),
+    "vaultwarden_get_user_events": (False, True),
+    "vaultwarden_get_user_json": (False, True),
+    "vaultwarden_get_users_json": (False, True),
     "vaultwarden_get_webauthn": (False, True),
-    "vaultwarden_hibp_breach": (True, True),
-    "vaultwarden_icon_external": (True, True),
-    "vaultwarden_icon_internal": (True, True),
+    "vaultwarden_hibp_breach": (False, True),
+    "vaultwarden_icon_external": (False, True),
+    "vaultwarden_icon_internal": (False, True),
     "vaultwarden_identity_post_prelogin": (False, True),
     "vaultwarden_identity_register": (False, True),
     "vaultwarden_initiate_emergency_access": (False, True),
     "vaultwarden_invite_user": (False, True),
     "vaultwarden_ldap_import": (False, True),
     "vaultwarden_leave_organization": (False, True),
-    "vaultwarden_list_policies": (True, True),
-    "vaultwarden_list_policies_token": (True, True),
-    "vaultwarden_maintenance_apply_deduplication": (True, True),
+    "vaultwarden_list_policies": (False, True),
+    "vaultwarden_list_policies_token": (False, True),
+    "vaultwarden_maintenance_apply_deduplication": (False, True),
     "vaultwarden_maintenance_generate_password": (False, True),
     "vaultwarden_maintenance_plan_deduplication": (True, None),
     "vaultwarden_maintenance_rotate_password": (False, True),
@@ -263,7 +263,7 @@ EFFECT_TABLE: dict[str, tuple[bool | None, bool | None]] = {
     "vaultwarden_organizations_send_invite": (False, True),
     "vaultwarden_password_emergency_access": (False, True),
     "vaultwarden_password_hint": (False, True),
-    "vaultwarden_policies_emergency_access": (True, True),
+    "vaultwarden_policies_emergency_access": (False, True),
     "vaultwarden_post_access": (False, True),
     "vaultwarden_post_access_file": (False, True),
     "vaultwarden_post_access_file_legacy": (False, True),
@@ -326,8 +326,8 @@ EFFECT_TABLE: dict[str, tuple[bool | None, bool | None]] = {
     "vaultwarden_post_verify_email": (False, True),
     "vaultwarden_post_verify_email_token": (False, True),
     "vaultwarden_prelogin_password": (False, True),
-    "vaultwarden_prevalidate": (True, True),
-    "vaultwarden_profile": (True, True),
+    "vaultwarden_prevalidate": (False, True),
+    "vaultwarden_profile": (False, True),
     "vaultwarden_purge_org_vault": (False, True),
     "vaultwarden_purge_personal_vault": (False, True),
     "vaultwarden_put_auth_request": (False, True),
@@ -416,6 +416,120 @@ async def test_every_served_tool_declares_its_effect(surface):
             assert is_declared_destructive(methods[meth]), (
                 f"{tool}: Api.{meth} has no explicit @destructive_operation declaration"
             )
+
+
+# spec: CONN-VAULTWARDEN-MCP-CONNECTOR-CONTENT-R008
+async def test_no_served_tool_is_read_only_and_destructive(surface):
+    """No served tool may carry both hints.
+
+    Under the MCP spec ``destructiveHint`` means nothing while
+    ``readOnlyHint`` is true: a value-bearing read annotated read-only is
+    served as a plain read and never prompts, so the contradiction would
+    hide the gate behind a read-only lie.
+    """
+    _mcp, served = surface
+    for tool, t in sorted(served.items()):
+        ann = t.annotations
+        assert ann is not None, f"{tool}: no annotations (no declared effect)"
+        assert not (
+            ann.read_only_hint is True and ann.destructive_hint is True
+        ), (
+            f"{tool}: served read_only_hint True AND destructive_hint True "
+            "(contradictory: destructive means nothing when read-only; a "
+            "value-bearing read must be read_only_hint False + "
+            "destructive_hint True)"
+        )
+
+
+# spec: CONN-VAULTWARDEN-MCP-CONNECTOR-CONTENT-R008
+async def test_conflict_reads_are_destructive_and_refuse_without_confirm(
+    surface, monkeypatch
+):
+    """The value-bearing reads are served destructive-only and refuse the
+    unconfirmed call before any vault access."""
+    import vaultwarden_mcp.mcp._closed_route_tools as route_tools
+    import vaultwarden_mcp.mcp.mcp_ciphers as ciphers_tools
+    import vaultwarden_mcp.mcp.mcp_maintenance as maintenance_tools
+
+    _mcp, served = surface
+    closed = _closed_schemas()
+
+    conflict_reads = sorted(
+        f"vaultwarden_{entry.route}"
+        for entry in route_tools.CLOSED_ROUTE_TOOLS
+        if entry.mode == "conflict_read"
+    )
+    hand_value_tools = [
+        "vaultwarden_ciphers_list_items",
+        "vaultwarden_ciphers_get_item",
+        "vaultwarden_ciphers_edit_item",
+        "vaultwarden_maintenance_apply_deduplication",
+    ]
+    assert len(conflict_reads) == 60, (
+        f"the conflict-read set moved: {len(conflict_reads)} route tools"
+    )
+    targets = conflict_reads + hand_value_tools
+
+    for tool in targets:
+        ann = served[tool].annotations
+        assert (ann.read_only_hint, ann.destructive_hint) == (False, True), (
+            f"{tool}: a value-bearing read must be served exactly "
+            f"read_only_hint False + destructive_hint True, got "
+            f"({ann.read_only_hint}, {ann.destructive_hint})"
+        )
+        schema = served[tool].output_schema or {}
+        assert json.dumps(_inline_defs(schema), sort_keys=True) in closed, (
+            f"{tool}: the destructive read lost its closed named output model"
+        )
+
+    def _no_client():
+        raise AssertionError(
+            "an unconfirmed conflict read reached the API client"
+        )
+
+    def _no_crypto():
+        raise AssertionError(
+            "an unconfirmed conflict read reached the crypto backend"
+        )
+
+    monkeypatch.setattr(route_tools, "get_client", _no_client)
+    monkeypatch.setattr(ciphers_tools, "get_vault_crypto", _no_crypto)
+    monkeypatch.setattr(maintenance_tools, "get_vault_crypto", _no_crypto)
+
+    for tool in conflict_reads:
+        result = await served[tool].fn(confirm=False, ctx=None)
+        assert result["cancelled"] is True, (
+            f"{tool}: the unconfirmed call was not refused: {result!r}"
+        )
+        assert result["operation"] == tool, (
+            f"{tool}: the refusal names another operation: {result!r}"
+        )
+
+    for tool in (
+        "vaultwarden_ciphers_list_items",
+        "vaultwarden_ciphers_get_item",
+        "vaultwarden_ciphers_edit_item",
+    ):
+        result = await served[tool].fn(confirm=False, ctx=None)
+        assert result["cancelled"] is True, (
+            f"{tool}: the unconfirmed call was not refused: {result!r}"
+        )
+        assert result["operation"] == tool, (
+            f"{tool}: the refusal names another operation: {result!r}"
+        )
+
+    client = MagicMock()
+    result = await served["vaultwarden_maintenance_apply_deduplication"].fn(
+        include_org=False, confirm=False, client=client, ctx=None
+    )
+    assert result["confirm_required"] is True, (
+        f"vaultwarden_maintenance_apply_deduplication: the unconfirmed call "
+        f"was not refused: {result!r}"
+    )
+    assert client.mock_calls == [], (
+        f"vaultwarden_maintenance_apply_deduplication: the unconfirmed call "
+        f"reached the client: {client.mock_calls!r}"
+    )
 
 
 # spec: CONN-VAULTWARDEN-MCP-CONNECTOR-CONTENT-R008
