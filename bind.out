@@ -1,0 +1,4 @@
+ok   CONN-VAULTWARDEN-MCP-CONNECTOR-CONTENT-R008 test_every_served_tool_declares_its_effect
+ok   CONN-VAULTWARDEN-MCP-CONNECTOR-CONTENT-R008 test_read_tools_carry_closed_named_models
+ok   CONN-VAULTWARDEN-MCP-CONNECTOR-CONTENT-R008 test_models_drop_unlisted_upstream_fields
+bindings: 3 checked, 0 failed
