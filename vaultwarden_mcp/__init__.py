@@ -55,8 +55,8 @@ __all__.extend(["_MCP_AVAILABLE"])
 
 from scion_sdk.connector import Connector
 
-from vaultwarden_mcp.api import VaultwardenApi
 from vaultwarden_mcp.api._operation_manifest import OPERATIONS
+from vaultwarden_mcp.api._served_surface import VaultwardenServedApi
 from vaultwarden_mcp.auth import get_client
 
 connector = Connector(
@@ -64,7 +64,7 @@ connector = Connector(
     instructions="Vaultwarden MCP Server — intent and verbose tool surfaces.",
     verbose_targets=(
         {
-            "client_cls": VaultwardenApi,
+            "client_cls": VaultwardenServedApi,
             "get_client": get_client,
             "manifest": OPERATIONS,
         },
