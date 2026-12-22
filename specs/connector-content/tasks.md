@@ -24,9 +24,9 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Tasks run p
   - Refusal triggers: SECRET_REFERENCE_UNREADABLE, COLLECTION_SHARED.
   - Accept: `pytest tests/test_person_entry.py::test_a_person_reads_only_the_own_entries -q`.
 - [ ] T016 [US1] CONN-VAULTWARDEN-MCP-CONNECTOR-CONTENT-R015.1 Revoke a person.
-- [x] T017 [US1] CONN-VAULTWARDEN-MCP-CONNECTOR-CONTENT-R020 Name the owner of the key in each written item; bound test `tests/test_native_crypto.py::test_every_written_item_names_the_owner_of_its_key`.
-- [x] T018 [US1] CONN-VAULTWARDEN-MCP-CONNECTOR-CONTENT-R021 Name the kind of a refusal; bound test `tests/test_api_wrapper.py::test_a_refusal_without_a_message_names_its_kind_and_never_the_body`.
   - Files: new: `vaultwarden_mcp/mcp/mcp_person.py`, new: `tests/test_person_entry.py`.
   - Outcome: The test must revoke, call again, count the entries and refuse the last owner.
   - Refusal triggers: PERSON_NOT_FOUND.
   - Accept: `pytest tests/test_person_entry.py::test_a_revoked_person_reads_nothing_and_nothing_is_lost -q`.
+- [x] T017 [US1] CONN-VAULTWARDEN-MCP-CONNECTOR-CONTENT-R020 Name the owner of the key in each written item; bound test `tests/test_native_crypto.py::test_every_written_item_names_the_owner_of_its_key`.
+- [x] T018 [US1] CONN-VAULTWARDEN-MCP-CONNECTOR-CONTENT-R021 Name the kind of a refusal; bound test `tests/test_api_wrapper.py::test_a_refusal_without_a_message_names_its_kind_and_never_the_body`.
