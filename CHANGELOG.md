@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.1] - 2026-12-22
+
 ### Fixed
 - The package installs only its own module. Earlier wheels also installed top-level `tests` and `scripts` folders.
 - `vaultwarden_purge_org_vault` sent the organization id under a name the server does not read. The server then purged the caller's PERSONAL vault. The id is now sent as `organizationId`, is required, and must be a UUID; the client refuses anything else before it sends a request.
