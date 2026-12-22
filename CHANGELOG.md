@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.2] - 2026-12-22
+
 ### Fixed
 - Creating and editing an item works again with Vaultwarden 1.37.5. The server needs the id of the user whose key encrypted the item, and refused each write with 422.
 - A refused request without a message of the server says the kind of refusal instead of only "request failed".
