@@ -163,14 +163,14 @@ def test_bound_method_dispatches_method_path_and_auth():
 
 def test_bound_method_merges_query_params_and_json_body():
     client = _client_with_mock_request()
-    client.get_members(org_id="o1", data="page=2", json_body={"x": 1})
+    client.get_members(org_id="o1", includeGroups="true", json_body={"x": 1})
     client.request.assert_called_once_with(
         "GET",
         "api/organizations/o1/users",
         auth="user",
         json_body={"x": 1},
         form=None,
-        params={"data": "page=2"},
+        params={"includeGroups": "true"},
     )
 
 

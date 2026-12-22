@@ -48,23 +48,24 @@ class CipherRef(BaseModel):
 
 
 class AttachmentRef(BaseModel):
-    """One attachment reduced to identifiers and size metadata.
+    """One attachment reduced to its identifier and size.
 
     The attachment's download URL is credential-capable (it grants the bytes)
-    and the bytes themselves are vault content; neither is served.
+    and its file name is vault content; neither is served.
     """
 
     id: str | None = None
     size: int | None = None
     sizeName: str | None = None
-    dateCreated: str | None = None
 
 
 class FolderRef(BaseModel):
-    """One folder: id, decrypted name and revision date — the read exception.
+    """One folder: id, name and revision date — the read exception.
 
-    Folder names and ids are structural container metadata (the lane's read
-    exceptions), not vault item content.
+    Folder names and ids are structural container metadata, not vault item
+    content. The route tools serve the name as the server returns it, which
+    is the encrypted string; ``vaultwarden_folders_list_folders`` serves the
+    decrypted name.
     """
 
     id: str | None = None
@@ -73,40 +74,42 @@ class FolderRef(BaseModel):
 
 
 class CollectionRef(BaseModel):
-    """One collection: id, org id, name and revision date — the read exception.
-
-    Collection names and ids are structural container metadata, not vault
-    item content.
-    """
+    """One collection: ids, encrypted name and the caller's access flags."""
 
     id: str | None = None
     organizationId: str | None = None
     name: str | None = None
-    revisionDate: str | None = None
+    readOnly: bool | None = None
+    hidePasswords: bool | None = None
+    manage: bool | None = None
 
 
 class VersionInfo(BaseModel):
-    """The server version string (read exception)."""
+    """The server's name and version string (read exception)."""
 
+    server: str | None = None
     version: str | None = None
 
 
 class ServerHealth(BaseModel):
-    """The liveness status code (read exception)."""
+    """The liveness reply: the server answers with its clock reading."""
 
-    status: int | None = None
-
-
-class ServerTime(BaseModel):
-    """The server clock reading (read exception)."""
-
+    alive: bool | None = None
     date: str | None = None
 
 
-class RevisionDateInfo(BaseModel):
-    """The vault revision timestamp (read exception)."""
+class ServerTime(BaseModel):
+    """The server clock reading, as text and as epoch milliseconds."""
 
-    lastusedate: str | None = None
+    date: str | None = None
+    epochMs: int | None = None
+
+
+class RevisionDateInfo(BaseModel):
+    """The account revision timestamp, as epoch milliseconds and as text."""
+
+    revisionDateMs: int | None = None
+    revisionDate: str | None = None
 
 
 # -- envelopes for the hand-written crypto-backend tools -------------------------
@@ -119,14 +122,18 @@ class CipherItemList(BaseModel):
 
 
 class CipherItem(BaseModel):
-    """``{"item": {...}}`` — one projected vault item."""
+    """``{"item": {...}}`` — one projected vault item.
 
-    item: CipherRef
+    ``item`` is optional because a refused call returns the refusal instead.
+    """
+
+    item: CipherRef | None = None
 
 
 class FolderList(BaseModel):
-    """``{"folders": [...]}`` — the projected folder listing."""
+    """The projected folder listing and how many folders it holds."""
 
+    count: int = 0
     folders: list[FolderRef] = []
 
 
@@ -245,22 +252,24 @@ class DedupePlanSummary(BaseModel):
 
 
 class ServerConfigInfo(BaseModel):
-    """The server version from ``/api/config`` — the rest of the config is dropped."""
+    """The advertised version from ``/api/config`` — the rest is dropped."""
 
     version: str | None = None
+    gitHash: str | None = None
 
 
 class AutoEnrollStatus(BaseModel):
-    """Whether the organization auto-enrolls new members."""
+    """Whether the organization auto-enrolls members in account recovery."""
 
-    enabled: bool | None = None
+    id: str | None = None
+    resetPasswordEnabled: bool | None = None
 
 
 class BillingMeta(BaseModel):
-    """Organization billing identifiers and the billing period end."""
+    """The self-hosted billing facts the server reports."""
 
-    organizationId: str | None = None
-    expirationDate: str | None = None
+    organizationOccupiedSeats: int | None = None
+    isOnSecretsManagerStandalone: bool | None = None
 
 
 class BillingWarnings(BaseModel):
@@ -270,42 +279,64 @@ class BillingWarnings(BaseModel):
 
 
 class DeviceMeta(BaseModel):
-    """One device: identifier, device-type code and creation date."""
+    """One device: identifier, device-type code, creation date and trust flag."""
 
     id: str | None = None
     type: int | None = None
     creationDate: str | None = None
+    isTrusted: bool | None = None
 
 
 class DeviceVerificationSettings(BaseModel):
-    """Whether new-device email verification is on."""
+    """Whether new-device email verification is offered and on."""
 
-    enabled: bool | None = None
+    isDeviceVerificationSectionEnabled: bool | None = None
+    unknownDeviceVerificationEnabled: bool | None = None
 
 
 class DiagnosticsConfigInfo(BaseModel):
-    """The sanitized diagnostics config: version only."""
+    """The feature switches of the diagnostics config — booleans only.
 
-    version: str | None = None
+    The full reply also holds host names, addresses and masked credentials;
+    none of them is in the allowlist.
+    """
+
+    web_vault_enabled: bool | None = None
+    sends_allowed: bool | None = None
+    signups_allowed: bool | None = None
+    invitations_allowed: bool | None = None
+    emergency_access_allowed: bool | None = None
+    org_events_enabled: bool | None = None
+    org_groups_enabled: bool | None = None
+    sso_enabled: bool | None = None
 
 
 class DiagnosticsHttpInfo(BaseModel):
-    """The diagnostics HTTP echo: the status code it answered with."""
+    """The diagnostics HTTP echo: the status code it answered with.
+
+    The endpoint answers with the error code it was asked for, so a call with
+    an error code raises that error instead of returning this model.
+    """
 
     status: int | None = None
 
 
 class EmergencyAccessRef(BaseModel):
-    """One emergency-access grant reduced to id and status code."""
+    """One emergency-access grant: ids, status and type codes, wait time."""
 
     id: str | None = None
     status: int | None = None
+    type: int | None = None
+    waitTimeDays: int | None = None
+    grantorId: str | None = None
+    granteeId: str | None = None
 
 
 class GroupRef(BaseModel):
-    """One organization group: id, name and whether it has full access."""
+    """One organization group: ids, name and whether it has full access."""
 
     id: str | None = None
+    organizationId: str | None = None
     name: str | None = None
     accessAll: bool | None = None
 
@@ -317,21 +348,25 @@ class KnownDeviceStatus(BaseModel):
 
 
 class OrgExportStatus(BaseModel):
-    """The organization export's status."""
+    """How much the organization export holds — never the exported content."""
 
-    status: str | None = None
+    collectionCount: int | None = None
+    cipherCount: int | None = None
 
 
 class OrganizationMeta(BaseModel):
-    """Organization status flags and creation date — never its name or billing data."""
+    """Organization feature flags — never its name or billing address."""
 
     id: str | None = None
-    enabled: bool | None = None
-    useDirectory: bool | None = None
-    usersGetPolicies: bool | None = None
-    usersEncrypt: bool | None = None
-    usersServeNist: bool | None = None
-    creationDate: str | None = None
+    planType: int | None = None
+    selfHost: bool | None = None
+    use2fa: bool | None = None
+    useEvents: bool | None = None
+    useGroups: bool | None = None
+    usePolicies: bool | None = None
+    useSso: bool | None = None
+    useResetPassword: bool | None = None
+    hasPublicAndPrivateKeys: bool | None = None
 
 
 class KeyEnvelopeStatus(BaseModel):
@@ -346,35 +381,159 @@ class KeyEnvelopeStatus(BaseModel):
 
 
 class PolicyMeta(BaseModel):
-    """One policy: id, policy-type code and whether it is enabled."""
+    """One policy: ids, policy-type code and whether it is enabled."""
 
     id: str | None = None
+    organizationId: str | None = None
     type: int | None = None
     enabled: bool | None = None
 
 
 class MemberMeta(BaseModel):
-    """One organization member: id, status code and email-verification flag."""
+    """One organization member: ids, status and role codes, access flags."""
+
+    id: str | None = None
+    userId: str | None = None
+    status: int | None = None
+    type: int | None = None
+    accessAll: bool | None = None
+    twoFactorEnabled: bool | None = None
+    resetPasswordEnrolled: bool | None = None
+
+
+class AdminUserMeta(BaseModel):
+    """One instance account as the admin API sees it — never name or email."""
 
     id: str | None = None
     status: int | None = None
+    userEnabled: bool | None = None
     emailVerified: bool | None = None
+    twoFactorEnabled: bool | None = None
+    createdAt: str | None = None
+    lastActive: str | None = None
+
+
+class CollectionAccessRef(BaseModel):
+    """One member's access to a collection: the member id and access flags."""
+
+    id: str | None = None
+    readOnly: bool | None = None
+    hidePasswords: bool | None = None
+    manage: bool | None = None
+
+
+class EventRef(BaseModel):
+    """One audit event: type code, time and the ids it names — never the IP."""
+
+    type: int | None = None
+    date: str | None = None
+    actingUserId: str | None = None
+    userId: str | None = None
+    organizationId: str | None = None
+    organizationUserId: str | None = None
+    cipherId: str | None = None
+    collectionId: str | None = None
+    groupId: str | None = None
+    policyId: str | None = None
+    deviceType: int | None = None
+
+
+class AuthRequestRef(BaseModel):
+    """One login-with-device request: who asks from what, never its keys."""
+
+    id: str | None = None
+    requestDeviceType: str | None = None
+    creationDate: str | None = None
+    responseDate: str | None = None
+    requestApproved: bool | None = None
+
+
+class SendRef(BaseModel):
+    """One Send: ids, limits and dates — never its access id, name or content."""
+
+    id: str | None = None
+    type: int | None = None
+    authType: int | None = None
+    accessCount: int | None = None
+    maxAccessCount: int | None = None
+    disabled: bool | None = None
+    hideEmail: bool | None = None
+    revisionDate: str | None = None
+    expirationDate: str | None = None
+    deletionDate: str | None = None
+
+
+class TwoFactorRef(BaseModel):
+    """One two-factor provider: its type code and whether it is on."""
+
+    type: int | None = None
+    enabled: bool | None = None
+
+
+class PlanRef(BaseModel):
+    """One plan the server offers."""
+
+    type: int | None = None
+    product: int | None = None
+    name: str | None = None
+    maxUsers: int | None = None
+
+
+class VerifiedSsoDomainRef(BaseModel):
+    """One domain with verified SSO."""
+
+    organizationIdentifier: str | None = None
+    domainName: str | None = None
+
+
+class GlobalDomainRef(BaseModel):
+    """One built-in equivalent-domain set: its type code and exclusion flag."""
+
+    type: int | None = None
+    excluded: bool | None = None
+
+
+class EquivalentDomainSettings(BaseModel):
+    """The equivalent-domain settings.
+
+    The person's own domain lists show which sites they use, so only their
+    count is served.
+    """
+
+    ownDomainSets: int | None = None
+    globalEquivalentDomains: list[GlobalDomainRef] | None = None
+
+
+class HibpBreachRef(BaseModel):
+    """One breach the lookup reported."""
+
+    name: str | None = None
+    title: str | None = None
+    domain: str | None = None
+    breachDate: str | None = None
+    pwnCount: int | None = None
 
 
 class HibpBreachStatus(BaseModel):
-    """Whether the Have I Been Pwned lookup found a breach."""
+    """The breach lookup's answer.
 
+    ``checked`` is false when the server has no lookup key: it then answers
+    with a placeholder entry, which is not a breach, and ``found`` is absent.
+    """
+
+    checked: bool | None = None
     found: bool | None = None
+    breaches: list[HibpBreachRef] | None = None
 
 
 class IconStatus(BaseModel):
-    """Whether the favicon was served from the local cache."""
+    """The status code of the favicon fetch; the image itself is not served."""
 
-    cached: bool | None = None
+    status: int | None = None
 
 
 class SsoPrevalidateStatus(BaseModel):
-    """Whether the SSO organization identifier pre-validates."""
+    """Whether the server accepted the SSO pre-validation."""
 
     verified: bool | None = None
 
@@ -383,8 +542,10 @@ class ProfileMeta(BaseModel):
     """Own profile reduced to id and account status flags — never name or email."""
 
     id: str | None = None
+    status: int | None = None
     emailVerified: bool | None = None
-    premiumStatus: int | None = None
+    premium: bool | None = None
+    twoFactorEnabled: bool | None = None
 
 
 # -- projection --------------------------------------------------------------------
@@ -408,24 +569,36 @@ def project_list(model: type[BaseModel], raw: Any) -> dict[str, Any]:
 
     Upstream lists arrive either bare or wrapped in Bitwarden's ListResponse
     ``{"data": [...]}``; both are projected element by element through the
-    same allowlist.
+    same allowlist. ``continuationToken`` is the paging cursor of the audit
+    event lists; it is served when the reply carries one, because the next
+    page cannot be asked for without it.
     """
+    cursor = raw.get("continuationToken") if isinstance(raw, dict) else None
     if isinstance(raw, dict) and isinstance(raw.get("data"), list):
         elements: list[Any] = raw["data"]
     elif isinstance(raw, list):
         elements = raw
     else:
         elements = []
-    return {"data": [project_object(model, element) for element in elements]}
+    page: dict[str, Any] = {
+        "data": [project_object(model, element) for element in elements]
+    }
+    if isinstance(cursor, str) and cursor:
+        page["continuationToken"] = cursor
+    return page
 
 
 def list_schema(model: type[BaseModel]) -> dict[str, Any]:
-    """The declared output schema of the ``{"data": [...]}`` envelope."""
+    """The declared output schema of the ``{"data": [...]}`` envelope.
+
+    No field is ``required``: a gated tool returns its refusal through the
+    same schema, and a client rejects a refusal that misses a required field.
+    """
     return {
         "type": "object",
         "properties": {
             "data": {"type": "array", "items": model.model_json_schema()},
+            "continuationToken": {"type": "string"},
         },
-        "required": ["data"],
         "title": f"{model.__name__}DataList",
     }

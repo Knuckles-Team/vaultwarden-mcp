@@ -3,7 +3,7 @@
 from fastmcp import Context, FastMCP
 from pydantic import Field
 from scion_sdk.mcp.concurrency import run_blocking
-from scion_sdk.mcp.destructive import guard_destructive
+from scion_sdk.mcp.destructive import destructive_operation, guard_destructive
 
 from ..auth import get_vault_crypto
 from ._closed_models import FolderList, project_object
@@ -31,12 +31,13 @@ def register_folders_tools(mcp: FastMCP):
         """
         crypto = get_vault_crypto()
         folders = await run_blocking(crypto.list_folders)
-        return project_object(FolderList, {"folders": folders})
+        return project_object(FolderList, {"count": len(folders), "folders": folders})
 
     @mcp.tool(
         tags={"folders", "gated"},
         annotations={"readOnlyHint": False, "destructiveHint": True},
     )
+    @destructive_operation
     async def vaultwarden_folders_create_folder(
         name: str = Field(description="Name of the new folder."),
         confirm: bool = Field(

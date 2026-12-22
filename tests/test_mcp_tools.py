@@ -84,11 +84,13 @@ class TestCiphers:
     async def test_edit_item(self, monkeypatch):
         fn = await _tool_fn(register_ciphers_tools, "vaultwarden_ciphers_edit_item")
         crypto = MagicMock()
+        stored = {"id": "i1", "type": 2, "name": "old", "notes": "kept"}
+        crypto.get_item.return_value = stored
         crypto.edit_item.return_value = {"id": "i1", "name": "renamed"}
         _patch_crypto(monkeypatch, "mcp_ciphers", crypto)
         result = await fn(item_id="i1", item={"name": "renamed"}, confirm=True)
         assert result == {"item": {"id": "i1"}}
-        crypto.edit_item.assert_called_once_with("i1", {"name": "renamed"})
+        crypto.edit_item.assert_called_once_with("i1", {**stored, "name": "renamed"})
 
     async def test_move_to_trash(self):
         fn = await _tool_fn(register_ciphers_tools, "vaultwarden_ciphers_move_to_trash")
@@ -106,7 +108,7 @@ class TestFolders:
         crypto = MagicMock()
         crypto.list_folders.return_value = [{"id": "f1", "name": "Work"}]
         _patch_crypto(monkeypatch, "mcp_folders", crypto)
-        assert await fn() == {"folders": [{"id": "f1", "name": "Work"}]}
+        assert await fn() == {"count": 1, "folders": [{"id": "f1", "name": "Work"}]}
 
     async def test_create_folder(self, monkeypatch):
         fn = await _tool_fn(register_folders_tools, "vaultwarden_folders_create_folder")

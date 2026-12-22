@@ -30,7 +30,7 @@ def _params_for(route: Any) -> list[dict[str, Any]]:
         {
             "name": name,
             "type": "string",
-            "required": False,
+            "required": name in route.required_query,
             "description": f"Query parameter '{name}'.",
         }
         for name in route.query_params

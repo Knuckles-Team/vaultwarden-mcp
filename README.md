@@ -681,8 +681,14 @@ Every operation is its own typed tool. Example:
 }
 ```
 
-Destructive actions (bulk trash, permanent removal, disabling a user) also
-require `"confirm": true` in `params_json`.
+Destructive tools (bulk trash, permanent removal, disabling a user) also need
+`"confirm": true`.
+
+Tools that destroy vault items for good need a second acknowledgement,
+`"permanent": true`: the eight permanent cipher deletes, both vault purges, and
+account, user and organization deletion. Without it they refuse, whatever
+`confirm` or the operator's unattended setting says. Use
+`vaultwarden_ciphers_move_to_trash` for a removal that can be restored.
 
 ---
 
@@ -708,9 +714,13 @@ derives a fully-typed parameter schema per operation from that catalog, consumed
 `params_json` fallback.
 
 **The soft-remove trap:** `PUT /api/ciphers/delete` moves items to trash (recoverable for
-30 days) — this is the only bulk-remove route this package's tools ever call.
-`POST /api/ciphers/delete` and `DELETE /api/ciphers` are **permanent** in Vaultwarden and
-are deliberately not wired to any bulk-remove tool action.
+30 days). `vaultwarden_ciphers_move_to_trash` and deduplication use only this route.
+`POST /api/ciphers/delete` and `DELETE /api/ciphers` are **permanent** in Vaultwarden;
+their route tools refuse without `"permanent": true` besides `"confirm": true`.
+
+**The purge trap:** the server sends an organization purge without a valid
+`organizationId` to the PERSONAL vault purge. The client therefore refuses
+`vaultwarden_purge_org_vault` unless `organizationId` is a UUID, before it sends anything.
 
 **Decrypted vault access** (`vaultwarden_mcp/crypto/`) is a pluggable `VaultCrypto`
 backend, selected by `selector_refs.CRYPTO_BACKEND`:

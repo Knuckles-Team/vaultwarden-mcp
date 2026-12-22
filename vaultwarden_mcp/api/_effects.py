@@ -49,12 +49,49 @@ CLEAN_READ_ROUTES: frozenset[str] = frozenset(
     }
 )
 
+#: Row: CONN-VAULTWARDEN-MCP-CONNECTOR-CONTENT-R011
+#: The bulk permanent deletes: the ids travel in the request body.
+BULK_PERMANENT_ROUTES: frozenset[str] = frozenset(
+    {
+        "delete_cipher_selected",
+        "delete_cipher_selected_admin",
+        "delete_cipher_selected_post",
+        "delete_cipher_selected_post_admin",
+    }
+)
+
+#: Row: CONN-VAULTWARDEN-MCP-CONNECTOR-CONTENT-R011
+#: The routes that destroy vault items for good: they bypass the trash, so
+#: nothing restores what they remove. Each one needs its own ``permanent``
+#: acknowledgement besides the ``confirm`` every write needs. Mapped to what
+#: the confirmation prompt says is destroyed.
+PERMANENT_ROUTES: dict[str, str] = {
+    "admin_delete_organization": "the organization and its whole vault",
+    "delete_account": "the account and its whole personal vault",
+    "delete_cipher": "this vault item",
+    "delete_cipher_admin": "this organization vault item",
+    "delete_cipher_post": "this vault item",
+    "delete_cipher_post_admin": "this organization vault item",
+    "delete_cipher_selected": "the listed vault items",
+    "delete_cipher_selected_admin": "the listed organization vault items",
+    "delete_cipher_selected_post": "the listed vault items",
+    "delete_cipher_selected_post_admin": "the listed organization vault items",
+    "delete_user": "the user and their whole personal vault",
+    "organizations_delete_organization": "the organization and its whole vault",
+    "post_delete_account": "the account and its whole personal vault",
+    "post_delete_organization": "the organization and its whole vault",
+    "post_delete_recover_token": "the account and its whole personal vault",
+    "purge_org_vault": "EVERY item of the organization vault",
+    "purge_personal_vault": "EVERY item and folder of the personal vault",
+}
+
 #: Row: CONN-VAULTWARDEN-MCP-CONNECTOR-CONTENT-R008
 #: The routes served as hand-registered tools (closed named output model, and
 #: the destructive confirmation gate unless the route is a clean read). Every
 #: other route keeps a generated method tool behind the served-surface facade.
 HAND_REGISTERED_ROUTES: frozenset[str] = frozenset(
     {
+        "admin_delete_organization",
         "alive",
         "backup_db",
         "bulk_public_keys",
@@ -63,6 +100,16 @@ HAND_REGISTERED_ROUTES: frozenset[str] = frozenset(
         "config",
         "confirm_emergency_access",
         "deauth_user",
+        "delete_account",
+        "delete_cipher",
+        "delete_cipher_admin",
+        "delete_cipher_post",
+        "delete_cipher_post_admin",
+        "delete_cipher_selected",
+        "delete_cipher_selected_admin",
+        "delete_cipher_selected_post",
+        "delete_cipher_selected_post_admin",
+        "delete_user",
         "edit_member",
         "email",
         "generate_authenticator",
@@ -136,7 +183,11 @@ HAND_REGISTERED_ROUTES: frozenset[str] = frozenset(
         "list_policies",
         "list_policies_token",
         "now",
+        "organizations_delete_organization",
         "policies_emergency_access",
+        "post_delete_account",
+        "post_delete_organization",
+        "post_delete_recover_token",
         "prevalidate",
         "profile",
         "purge_org_vault",

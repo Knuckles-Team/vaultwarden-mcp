@@ -121,6 +121,7 @@ def register_maintenance_tools(mcp: FastMCP):
         tags={"maintenance", "gated"},
         annotations={"readOnlyHint": False, "destructiveHint": True},
     )
+    @destructive_operation
     async def vaultwarden_maintenance_rotate_password(
         item_id: str = Field(description="Id of the login item to rotate."),
         length: int = Field(default=24, description="Length of the new password."),
@@ -154,6 +155,7 @@ def register_maintenance_tools(mcp: FastMCP):
         tags={"maintenance", "gated"},
         annotations={"readOnlyHint": False, "destructiveHint": True},
     )
+    @destructive_operation
     async def vaultwarden_maintenance_generate_password(
         length: int = Field(default=24, description="Length of the password."),
         use_symbols: bool = Field(default=True, description="Include symbols."),

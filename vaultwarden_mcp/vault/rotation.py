@@ -58,6 +58,18 @@ def generate_password(length: int = 24, use_symbols: bool = True) -> str:
     return "".join(password)
 
 
+def record_password_change(item: VaultRecord, outgoing: str) -> str:
+    """Put the outgoing password in the item's bounded history; return the time."""
+    changed_at = _now_iso()
+    history: list[VaultRecord] = list(item.get("passwordHistory") or [])
+    history.insert(0, {"lastUsedDate": changed_at, "password": outgoing})
+    item["passwordHistory"] = history[:_MAX_PASSWORD_HISTORY]
+    login = item.get("login")
+    if isinstance(login, dict):
+        login["passwordRevisionDate"] = changed_at
+    return changed_at
+
+
 def rotate_item_password(
     crypto: VaultCrypto,
     item_id: str,
@@ -80,14 +92,9 @@ def rotate_item_password(
     if not old_password:
         raise ValueError(f"item {item_id!r} has no password field to rotate")
 
-    revision_date = _now_iso()
-    history: list[VaultRecord] = list(item.get("passwordHistory") or [])
-    history.insert(0, {"lastUsedDate": revision_date, "password": old_password})
-
     login["password"] = generate_password(length, use_symbols)
-    login["passwordRevisionDate"] = revision_date
     item["login"] = login
-    item["passwordHistory"] = history[:_MAX_PASSWORD_HISTORY]
+    revision_date = record_password_change(item, old_password)
 
     crypto.edit_item(item_id, item)
     return {"item_id": item_id, "rotated": True, "revision_date": revision_date}

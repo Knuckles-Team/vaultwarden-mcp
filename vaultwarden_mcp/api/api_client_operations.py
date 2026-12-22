@@ -7,7 +7,8 @@ catalog (``_routes.py``) — one bound method per :class:`~vaultwarden_mcp.api
 or retiring a Vaultwarden operation is a change to ``_routes.py`` only.
 
 Each generated method accepts its path parameters as required keyword-only
-arguments, its declared query placeholders as optional keyword-only arguments,
+arguments, its declared query parameters as keyword-only arguments (required
+when the server requires them, optional otherwise),
 and the generic ``json_body``/``params``/``form`` passthrough accepted by
 :meth:`~vaultwarden_mcp.api.api_client_base.VaultwardenApiBase.request`.
 """
@@ -15,18 +16,67 @@ and the generic ``json_body``/``params``/``form`` passthrough accepted by
 from __future__ import annotations
 
 import inspect
+import re
 from typing import Any
 from urllib.parse import quote
 
 from ._routes import ROUTES, Route
 from .api_client_base import VaultwardenApiBase
 
+#: The canonical UUID text form the server parses an organization id from.
+_UUID = re.compile(r"[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}")
+
+#: Path values that address the parent route instead of one object.
+_EMPTY_SEGMENTS = frozenset({"", ".", ".."})
+
+
+def _build_query(
+    route: Route, values: dict[str, Any], params: dict[str, Any] | None
+) -> dict[str, Any]:
+    """Merge the declared query parameters with the ``params`` passthrough.
+
+    Row: CONN-VAULTWARDEN-MCP-CONNECTOR-CONTENT-R010
+
+    The server picks a handler by its query string: an organization purge
+    whose ``organizationId`` is missing or malformed is forwarded to the
+    PERSONAL vault purge. A query the server would misread is therefore
+    refused here, before anything is sent: a missing required parameter, two
+    different values for one parameter, an organization id that is not a UUID,
+    and any query at all on the personal purge.
+    """
+    query: dict[str, Any] = {k: v for k, v in (params or {}).items() if v is not None}
+    for name in route.query_params:
+        value = values.get(name)
+        if value is None:
+            continue
+        if name in query and query[name] != value:
+            raise ValueError(
+                f"{route.name}() got two different values for query parameter {name!r}"
+            )
+        query[name] = value
+    for name in route.required_query:
+        if query.get(name) in (None, ""):
+            raise ValueError(
+                f"{route.name}() is missing required query parameter {name!r}"
+            )
+    if "organizationId" in route.query_params:
+        organization_id = query.get("organizationId")
+        if not isinstance(organization_id, str) or not _UUID.fullmatch(organization_id):
+            raise ValueError(f"{route.name}() needs a UUID as 'organizationId'")
+    if route.name == "purge_personal_vault" and query:
+        raise ValueError(
+            "purge_personal_vault() takes no query parameters; "
+            "use purge_org_vault to purge an organization vault"
+        )
+    return query
+
 
 def _substitute_path(route: Route, values: dict[str, Any]) -> str:
     """Render ``route.path`` with its ``{name}`` placeholders URL-quoted in.
 
     Raises ``ValueError`` naming the parameter when a required path
-    parameter is absent or ``None``. A catch-all path parameter (one listed
+    parameter is absent, empty or a dot segment (which would address the
+    parent route). A catch-all path parameter (one listed
     in ``route.catch_all``) is quoted with ``safe="/"`` so it may itself
     contain path separators; every other path parameter is quoted with
     ``safe=""``.
@@ -34,7 +84,7 @@ def _substitute_path(route: Route, values: dict[str, Any]) -> str:
     path = route.path
     for name in route.path_params:
         value = values.get(name)
-        if value is None:
+        if value is None or str(value) in _EMPTY_SEGMENTS:
             raise ValueError(
                 f"{route.name}() is missing required path parameter {name!r}"
             )
@@ -58,7 +108,9 @@ def _build_signature(route: Route) -> inspect.Signature:
             inspect.Parameter(
                 name,
                 inspect.Parameter.KEYWORD_ONLY,
-                default=None,
+                default=(
+                    inspect.Parameter.empty if name in route.required_query else None
+                ),
                 annotation=Any,
             )
         )
@@ -91,12 +143,13 @@ def _make_operation(route: Route) -> Any:
         json_body = kwargs.pop("json_body", None)
         params = kwargs.pop("params", None)
         form = kwargs.pop("form", None)
+        unknown = set(kwargs) - set(route.path_params) - set(route.query_params)
+        if unknown:
+            raise TypeError(
+                f"{route.name}() got unexpected arguments: {sorted(unknown)}"
+            )
         path = _substitute_path(route, kwargs)
-        query: dict[str, Any] = dict(params) if params else {}
-        for name in route.query_params:
-            value = kwargs.pop(name, None)
-            if value is not None:
-                query.setdefault(name, value)
+        query = _build_query(route, kwargs, params)
         return self.request(
             route.http_method,
             path,
