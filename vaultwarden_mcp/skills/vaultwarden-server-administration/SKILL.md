@@ -43,7 +43,7 @@ Invite, disable, enable, sign out and delete server users. Contract steps, in or
 2. `vaultwarden_get_users_json`(; optional json_body, params, form)
 3. `vaultwarden_get_user_by_mail_json`(mail; optional json_body, params, form)
 4. `vaultwarden_get_user_json`(user_id; optional json_body, params, form)
-5. `vaultwarden_delete_user`(user_id; optional json_body, params, form, confirm) (destructive: pass confirm=true only after the person agrees)
+5. `vaultwarden_delete_user`(user_id; optional json_body, params, form, permanent, confirm) (PERMANENT, no restore: pass permanent=true and confirm=true only after the person agrees to a removal that cannot be undone)
 6. `vaultwarden_delete_sso_user`(user_id; optional json_body, params, form, confirm) (destructive: pass confirm=true only after the person agrees)
 7. `vaultwarden_deauth_user`(user_id; optional json_body, params, form)
 8. `vaultwarden_disable_user`(user_id; optional json_body, params, form)
@@ -52,7 +52,7 @@ Invite, disable, enable, sign out and delete server users. Contract steps, in or
 11. `vaultwarden_resend_user_invite`(user_id; optional json_body, params, form)
 12. `vaultwarden_update_membership_type`(; optional json_body, params, form)
 13. `vaultwarden_update_revision_users`(; optional json_body, params, form)
-14. `vaultwarden_admin_delete_organization`(org_id; optional json_body, params, form, confirm) (destructive: pass confirm=true only after the person agrees)
+14. `vaultwarden_admin_delete_organization`(org_id; optional json_body, params, form, permanent, confirm) (PERMANENT, no restore: pass permanent=true and confirm=true only after the person agrees to a removal that cannot be undone)
 
 ### administer-server
 

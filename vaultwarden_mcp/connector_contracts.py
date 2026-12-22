@@ -44,7 +44,7 @@ CONTRACTS: tuple[ToolUseContract, ...] = (
             ),
             ToolStep(
                 "vaultwarden_sync",
-                params=("data", "json_body", "params"),
+                params=("excludeDomains", "json_body", "params"),
                 result=("result",),
                 refusals=(),
             ),
@@ -220,9 +220,13 @@ CONTRACTS: tuple[ToolUseContract, ...] = (
             ),
             ToolStep(
                 "vaultwarden_delete_cipher",
-                params=("cipher_id",),
+                params=("cipher_id", "permanent"),
                 result=("result",),
                 refusals=(
+                    Refusal(
+                        "permanent_acknowledgement_required",
+                        "the permanent delete omits permanent=true",
+                    ),
                     Refusal(
                         "confirmation_required",
                         "the destructive call omits confirm=true",
@@ -232,9 +236,13 @@ CONTRACTS: tuple[ToolUseContract, ...] = (
             ),
             ToolStep(
                 "vaultwarden_delete_cipher_admin",
-                params=("cipher_id",),
+                params=("cipher_id", "permanent"),
                 result=("result",),
                 refusals=(
+                    Refusal(
+                        "permanent_acknowledgement_required",
+                        "the permanent delete omits permanent=true",
+                    ),
                     Refusal(
                         "confirmation_required",
                         "the destructive call omits confirm=true",
@@ -244,9 +252,13 @@ CONTRACTS: tuple[ToolUseContract, ...] = (
             ),
             ToolStep(
                 "vaultwarden_delete_cipher_post",
-                params=("cipher_id",),
+                params=("cipher_id", "permanent"),
                 result=("result",),
                 refusals=(
+                    Refusal(
+                        "permanent_acknowledgement_required",
+                        "the permanent delete omits permanent=true",
+                    ),
                     Refusal(
                         "confirmation_required",
                         "the destructive call omits confirm=true",
@@ -256,9 +268,13 @@ CONTRACTS: tuple[ToolUseContract, ...] = (
             ),
             ToolStep(
                 "vaultwarden_delete_cipher_post_admin",
-                params=("cipher_id",),
+                params=("cipher_id", "permanent"),
                 result=("result",),
                 refusals=(
+                    Refusal(
+                        "permanent_acknowledgement_required",
+                        "the permanent delete omits permanent=true",
+                    ),
                     Refusal(
                         "confirmation_required",
                         "the destructive call omits confirm=true",
@@ -292,9 +308,13 @@ CONTRACTS: tuple[ToolUseContract, ...] = (
             ),
             ToolStep(
                 "vaultwarden_delete_cipher_selected",
-                params=("json_body", "params", "form"),
+                params=("json_body", "params", "form", "permanent"),
                 result=("result",),
                 refusals=(
+                    Refusal(
+                        "permanent_acknowledgement_required",
+                        "the permanent delete omits permanent=true",
+                    ),
                     Refusal(
                         "confirmation_required",
                         "the destructive call omits confirm=true",
@@ -303,9 +323,13 @@ CONTRACTS: tuple[ToolUseContract, ...] = (
             ),
             ToolStep(
                 "vaultwarden_delete_cipher_selected_admin",
-                params=("json_body", "params", "form"),
+                params=("json_body", "params", "form", "permanent"),
                 result=("result",),
                 refusals=(
+                    Refusal(
+                        "permanent_acknowledgement_required",
+                        "the permanent delete omits permanent=true",
+                    ),
                     Refusal(
                         "confirmation_required",
                         "the destructive call omits confirm=true",
@@ -314,9 +338,13 @@ CONTRACTS: tuple[ToolUseContract, ...] = (
             ),
             ToolStep(
                 "vaultwarden_delete_cipher_selected_post",
-                params=("json_body", "params", "form"),
+                params=("json_body", "params", "form", "permanent"),
                 result=("result",),
                 refusals=(
+                    Refusal(
+                        "permanent_acknowledgement_required",
+                        "the permanent delete omits permanent=true",
+                    ),
                     Refusal(
                         "confirmation_required",
                         "the destructive call omits confirm=true",
@@ -325,9 +353,13 @@ CONTRACTS: tuple[ToolUseContract, ...] = (
             ),
             ToolStep(
                 "vaultwarden_delete_cipher_selected_post_admin",
-                params=("json_body", "params", "form"),
+                params=("json_body", "params", "form", "permanent"),
                 result=("result",),
                 refusals=(
+                    Refusal(
+                        "permanent_acknowledgement_required",
+                        "the permanent delete omits permanent=true",
+                    ),
                     Refusal(
                         "confirmation_required",
                         "the destructive call omits confirm=true",
@@ -430,9 +462,13 @@ CONTRACTS: tuple[ToolUseContract, ...] = (
             ),
             ToolStep(
                 "vaultwarden_purge_personal_vault",
-                params=("json_body", "params", "form"),
+                params=("json_body", "params", "form", "permanent"),
                 result=("result",),
                 refusals=(
+                    Refusal(
+                        "permanent_acknowledgement_required",
+                        "the permanent delete omits permanent=true",
+                    ),
                     Refusal(
                         "confirmation_required",
                         "the destructive call omits confirm=true",
@@ -710,7 +746,7 @@ CONTRACTS: tuple[ToolUseContract, ...] = (
         steps=(
             ToolStep(
                 "vaultwarden_get_org_events",
-                params=("org_id",),
+                params=("org_id", "start", "end"),
                 result=("result",),
                 refusals=(
                     Refusal(
@@ -721,13 +757,13 @@ CONTRACTS: tuple[ToolUseContract, ...] = (
             ),
             ToolStep(
                 "vaultwarden_get_cipher_events",
-                params=("cipher_id",),
+                params=("cipher_id", "start", "end"),
                 result=("result",),
                 refusals=(Refusal("not_found", "the named object does not exist"),),
             ),
             ToolStep(
                 "vaultwarden_get_user_events",
-                params=("org_id", "member_id"),
+                params=("org_id", "member_id", "start", "end"),
                 result=("result",),
                 refusals=(Refusal("not_found", "the named object does not exist"),),
             ),
@@ -1120,9 +1156,13 @@ CONTRACTS: tuple[ToolUseContract, ...] = (
             ),
             ToolStep(
                 "vaultwarden_post_delete_recover_token",
-                params=("json_body", "params", "form"),
+                params=("json_body", "params", "form", "permanent"),
                 result=("result",),
                 refusals=(
+                    Refusal(
+                        "permanent_acknowledgement_required",
+                        "the permanent delete omits permanent=true",
+                    ),
                     Refusal(
                         "confirmation_required",
                         "the destructive call omits confirm=true",
@@ -1131,9 +1171,13 @@ CONTRACTS: tuple[ToolUseContract, ...] = (
             ),
             ToolStep(
                 "vaultwarden_post_delete_account",
-                params=("json_body", "params", "form"),
+                params=("json_body", "params", "form", "permanent"),
                 result=("result",),
                 refusals=(
+                    Refusal(
+                        "permanent_acknowledgement_required",
+                        "the permanent delete omits permanent=true",
+                    ),
                     Refusal(
                         "confirmation_required",
                         "the destructive call omits confirm=true",
@@ -1142,9 +1186,13 @@ CONTRACTS: tuple[ToolUseContract, ...] = (
             ),
             ToolStep(
                 "vaultwarden_delete_account",
-                params=("json_body", "params", "form"),
+                params=("json_body", "params", "form", "permanent"),
                 result=("result",),
                 refusals=(
+                    Refusal(
+                        "permanent_acknowledgement_required",
+                        "the permanent delete omits permanent=true",
+                    ),
                     Refusal(
                         "confirmation_required",
                         "the destructive call omits confirm=true",
@@ -1489,9 +1537,13 @@ CONTRACTS: tuple[ToolUseContract, ...] = (
             ),
             ToolStep(
                 "vaultwarden_organizations_delete_organization",
-                params=("org_id",),
+                params=("org_id", "permanent"),
                 result=("result",),
                 refusals=(
+                    Refusal(
+                        "permanent_acknowledgement_required",
+                        "the permanent delete omits permanent=true",
+                    ),
                     Refusal(
                         "confirmation_required",
                         "the destructive call omits confirm=true",
@@ -1500,9 +1552,13 @@ CONTRACTS: tuple[ToolUseContract, ...] = (
             ),
             ToolStep(
                 "vaultwarden_post_delete_organization",
-                params=("org_id",),
+                params=("org_id", "permanent"),
                 result=("result",),
                 refusals=(
+                    Refusal(
+                        "permanent_acknowledgement_required",
+                        "the permanent delete omits permanent=true",
+                    ),
                     Refusal(
                         "confirmation_required",
                         "the destructive call omits confirm=true",
@@ -1535,7 +1591,7 @@ CONTRACTS: tuple[ToolUseContract, ...] = (
             ),
             ToolStep(
                 "vaultwarden_get_org_details",
-                params=("data", "json_body", "params"),
+                params=("organizationId", "json_body", "params"),
                 result=("result",),
                 refusals=(),
             ),
@@ -1547,7 +1603,7 @@ CONTRACTS: tuple[ToolUseContract, ...] = (
             ),
             ToolStep(
                 "vaultwarden_post_org_import",
-                params=("query", "json_body", "params"),
+                params=("organizationId", "json_body", "params"),
                 result=("result",),
                 refusals=(),
             ),
@@ -2088,9 +2144,13 @@ CONTRACTS: tuple[ToolUseContract, ...] = (
             ),
             ToolStep(
                 "vaultwarden_delete_user",
-                params=("user_id",),
+                params=("user_id", "permanent"),
                 result=("result",),
                 refusals=(
+                    Refusal(
+                        "permanent_acknowledgement_required",
+                        "the permanent delete omits permanent=true",
+                    ),
                     Refusal(
                         "confirmation_required",
                         "the destructive call omits confirm=true",
@@ -2160,9 +2220,13 @@ CONTRACTS: tuple[ToolUseContract, ...] = (
             ),
             ToolStep(
                 "vaultwarden_admin_delete_organization",
-                params=("org_id",),
+                params=("org_id", "permanent"),
                 result=("result",),
                 refusals=(
+                    Refusal(
+                        "permanent_acknowledgement_required",
+                        "the permanent delete omits permanent=true",
+                    ),
                     Refusal(
                         "confirmation_required",
                         "the destructive call omits confirm=true",
@@ -2396,7 +2460,7 @@ CONTRACTS: tuple[ToolUseContract, ...] = (
         steps=(
             ToolStep(
                 "vaultwarden_get_org_events",
-                params=("org_id",),
+                params=("org_id", "start", "end"),
                 result=("result",),
                 refusals=(
                     Refusal(
@@ -2407,13 +2471,13 @@ CONTRACTS: tuple[ToolUseContract, ...] = (
             ),
             ToolStep(
                 "vaultwarden_get_cipher_events",
-                params=("cipher_id",),
+                params=("cipher_id", "start", "end"),
                 result=("result",),
                 refusals=(Refusal("not_found", "the named object does not exist"),),
             ),
             ToolStep(
                 "vaultwarden_get_user_events",
-                params=("org_id", "member_id"),
+                params=("org_id", "member_id", "start", "end"),
                 result=("result",),
                 refusals=(Refusal("not_found", "the named object does not exist"),),
             ),
@@ -2495,9 +2559,13 @@ CONTRACTS: tuple[ToolUseContract, ...] = (
             ),
             ToolStep(
                 "vaultwarden_delete_cipher",
-                params=("cipher_id",),
+                params=("cipher_id", "permanent"),
                 result=("result",),
                 refusals=(
+                    Refusal(
+                        "permanent_acknowledgement_required",
+                        "the permanent delete omits permanent=true",
+                    ),
                     Refusal(
                         "confirmation_required",
                         "the destructive call omits confirm=true",
@@ -2507,9 +2575,13 @@ CONTRACTS: tuple[ToolUseContract, ...] = (
             ),
             ToolStep(
                 "vaultwarden_delete_cipher_admin",
-                params=("cipher_id",),
+                params=("cipher_id", "permanent"),
                 result=("result",),
                 refusals=(
+                    Refusal(
+                        "permanent_acknowledgement_required",
+                        "the permanent delete omits permanent=true",
+                    ),
                     Refusal(
                         "confirmation_required",
                         "the destructive call omits confirm=true",
@@ -2519,9 +2591,13 @@ CONTRACTS: tuple[ToolUseContract, ...] = (
             ),
             ToolStep(
                 "vaultwarden_delete_cipher_post",
-                params=("cipher_id",),
+                params=("cipher_id", "permanent"),
                 result=("result",),
                 refusals=(
+                    Refusal(
+                        "permanent_acknowledgement_required",
+                        "the permanent delete omits permanent=true",
+                    ),
                     Refusal(
                         "confirmation_required",
                         "the destructive call omits confirm=true",
@@ -2531,9 +2607,13 @@ CONTRACTS: tuple[ToolUseContract, ...] = (
             ),
             ToolStep(
                 "vaultwarden_delete_cipher_post_admin",
-                params=("cipher_id",),
+                params=("cipher_id", "permanent"),
                 result=("result",),
                 refusals=(
+                    Refusal(
+                        "permanent_acknowledgement_required",
+                        "the permanent delete omits permanent=true",
+                    ),
                     Refusal(
                         "confirmation_required",
                         "the destructive call omits confirm=true",
@@ -2567,9 +2647,13 @@ CONTRACTS: tuple[ToolUseContract, ...] = (
             ),
             ToolStep(
                 "vaultwarden_delete_cipher_selected",
-                params=("json_body", "params", "form"),
+                params=("json_body", "params", "form", "permanent"),
                 result=("result",),
                 refusals=(
+                    Refusal(
+                        "permanent_acknowledgement_required",
+                        "the permanent delete omits permanent=true",
+                    ),
                     Refusal(
                         "confirmation_required",
                         "the destructive call omits confirm=true",
@@ -2578,9 +2662,13 @@ CONTRACTS: tuple[ToolUseContract, ...] = (
             ),
             ToolStep(
                 "vaultwarden_delete_cipher_selected_admin",
-                params=("json_body", "params", "form"),
+                params=("json_body", "params", "form", "permanent"),
                 result=("result",),
                 refusals=(
+                    Refusal(
+                        "permanent_acknowledgement_required",
+                        "the permanent delete omits permanent=true",
+                    ),
                     Refusal(
                         "confirmation_required",
                         "the destructive call omits confirm=true",
@@ -2589,9 +2677,13 @@ CONTRACTS: tuple[ToolUseContract, ...] = (
             ),
             ToolStep(
                 "vaultwarden_delete_cipher_selected_post",
-                params=("json_body", "params", "form"),
+                params=("json_body", "params", "form", "permanent"),
                 result=("result",),
                 refusals=(
+                    Refusal(
+                        "permanent_acknowledgement_required",
+                        "the permanent delete omits permanent=true",
+                    ),
                     Refusal(
                         "confirmation_required",
                         "the destructive call omits confirm=true",
@@ -2600,9 +2692,13 @@ CONTRACTS: tuple[ToolUseContract, ...] = (
             ),
             ToolStep(
                 "vaultwarden_delete_cipher_selected_post_admin",
-                params=("json_body", "params", "form"),
+                params=("json_body", "params", "form", "permanent"),
                 result=("result",),
                 refusals=(
+                    Refusal(
+                        "permanent_acknowledgement_required",
+                        "the permanent delete omits permanent=true",
+                    ),
                     Refusal(
                         "confirmation_required",
                         "the destructive call omits confirm=true",
@@ -2699,9 +2795,13 @@ CONTRACTS: tuple[ToolUseContract, ...] = (
             ),
             ToolStep(
                 "vaultwarden_purge_org_vault",
-                params=("organization", "json_body", "params"),
+                params=("organizationId", "json_body", "params", "permanent"),
                 result=("result",),
                 refusals=(
+                    Refusal(
+                        "permanent_acknowledgement_required",
+                        "the permanent delete omits permanent=true",
+                    ),
                     Refusal(
                         "confirmation_required",
                         "the destructive call omits confirm=true",

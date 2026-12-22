@@ -9,6 +9,7 @@ from scion_sdk.mcp.concurrency import run_blocking
 from scion_sdk.mcp.destructive import destructive_operation, guard_destructive
 
 from ..auth import get_client, get_vault_crypto
+from ..vault.editing import merge_changes
 from ._closed_models import CipherItem, CipherItemList, project_object
 
 # Row: CONN-VAULTWARDEN-MCP-CONNECTOR-CONTENT-R008
@@ -96,7 +97,9 @@ def register_ciphers_tools(mcp: FastMCP):
     @mcp.tool(
         tags={"ciphers", "gated"},
         annotations={"readOnlyHint": False, "destructiveHint": True},
+        output_schema=CipherItem.model_json_schema(),
     )
+    @destructive_operation
     async def vaultwarden_ciphers_create_item(
         item: dict[str, Any] = Field(
             description="The vault item: type, name and the type-specific fields."
@@ -107,6 +110,9 @@ def register_ciphers_tools(mcp: FastMCP):
         ctx: Context | None = Field(default=None, description="MCP context"),
     ) -> dict:
         """Create a vault item from plaintext fields; the server stores it encrypted.
+
+        The served output is the closed reference of the new item, never its
+        contents.
 
         CONCEPT:VW-ECO.mcp.cipher-operations
         """
@@ -119,7 +125,8 @@ def register_ciphers_tools(mcp: FastMCP):
         if refused is not None:
             return refused
         crypto = get_vault_crypto()
-        return {"item": await run_blocking(crypto.create_item, item)}
+        created = await run_blocking(crypto.create_item, item)
+        return project_object(CipherItem, {"item": created})
 
     @mcp.tool(
         tags={"ciphers", "gated"},
@@ -129,13 +136,21 @@ def register_ciphers_tools(mcp: FastMCP):
     @destructive_operation
     async def vaultwarden_ciphers_edit_item(
         item_id: str = Field(description="Id of the vault item to change."),
-        item: dict[str, Any] = Field(description="The fields to change."),
+        item: dict[str, Any] = Field(
+            description=(
+                "The fields to change. A field that is not named keeps its value; "
+                "null clears it; a list replaces the stored list."
+            )
+        ),
         confirm: bool = Field(
             default=False, description="Must be true; set only after the person agrees."
         ),
         ctx: Context | None = Field(default=None, description="MCP context"),
     ) -> dict:
         """Change fields of a vault item; the previous password goes to its history.
+
+        The changes are merged onto the stored item, because an edit replaces
+        the whole item on the server.
 
         The served output is the closed reference of the edited item, never
         its contents.
@@ -145,19 +160,25 @@ def register_ciphers_tools(mcp: FastMCP):
         refused = await guard_destructive(
             ctx,
             "vaultwarden_ciphers_edit_item",
-            {"item_id": item_id},
+            {"item_id": item_id, "item": item},
             confirm=confirm is True,
         )
         if refused is not None:
             return refused
         crypto = get_vault_crypto()
-        edited = await run_blocking(crypto.edit_item, item_id, item)
+
+        def _edit() -> dict[str, Any]:
+            merged = merge_changes(crypto.get_item(item_id), item)
+            return crypto.edit_item(item_id, merged)
+
+        edited = await run_blocking(_edit)
         return project_object(CipherItem, {"item": edited})
 
     @mcp.tool(
         tags={"ciphers", "gated"},
         annotations={"readOnlyHint": False, "destructiveHint": True},
     )
+    @destructive_operation
     async def vaultwarden_ciphers_move_to_trash(
         ids: list[str] = Field(min_length=1, description="Ids of the items to trash."),
         confirm: bool = Field(

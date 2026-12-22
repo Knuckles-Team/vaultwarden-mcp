@@ -69,7 +69,9 @@ def normalize_uri(uri: str | None) -> str:
 def fingerprint(item: VaultRecord, *, loose: bool = False) -> str:
     """Identity of an item for duplicate detection.
 
-    Exact mode requires every secret-bearing field to match. Loose mode compares only
+    Exact mode requires every secret-bearing field to match, passkeys and
+    attachments included: a copy that holds the only passkey or file is not a
+    duplicate. Loose mode compares only
     name, username, and URIs, so its matches can differ in password or notes and are for
     review, never for automatic deletion.
     """
@@ -89,6 +91,13 @@ def fingerprint(item: VaultRecord, *, loose: bool = False) -> str:
             "card": item.get("card"),
             "identity": item.get("identity"),
             "sshKey": item.get("sshKey"),
+            "passkeys": sorted(
+                str(c.get("credentialId") or "")
+                for c in login.get("fido2Credentials") or []
+            ),
+            "attachments": sorted(
+                str(a.get("id") or "") for a in item.get("attachments") or []
+            ),
             "fields": sorted(
                 (f.get("name") or "", f.get("value") or "")
                 for f in item.get("fields") or []
