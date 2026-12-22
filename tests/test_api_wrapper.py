@@ -132,6 +132,30 @@ def test_errors_carry_the_server_message_but_never_credentials():
     assert "secret-value" not in str(exc_info.value)
 
 
+@pytest.mark.spec("CONN-VAULTWARDEN-MCP-CONNECTOR-CONTENT-R021")
+@pytest.mark.parametrize(
+    ("status", "body", "kind"),
+    [
+        (422, b"<html>2.enc</html>", "could not read the fields"),
+        (500, {"error": {"reason": "2.enc"}}, "Internal Server Error"),
+        (599, b"2.enc", "request failed"),
+    ],
+)
+def test_a_refusal_without_a_message_names_its_kind_and_never_the_body(
+    status, body, kind
+):
+    client = _client(
+        [TOKEN, (status, body, False)],
+        client_id="user.1",
+        client_secret=os.environ.get("TEST_VW_CLIENT_SECRET", "secret-value"),
+    )
+    with pytest.raises(VaultwardenApiError) as exc_info:
+        client.request("PUT", "api/ciphers/x", json_body={"name": "2.enc"})
+    assert exc_info.value.status == status
+    assert kind in str(exc_info.value)
+    assert "2.enc" not in str(exc_info.value)
+
+
 def test_user_requests_without_an_api_key_fail_clearly():
     client = _client([])
     with pytest.raises(VaultwardenApiError, match="API key"):

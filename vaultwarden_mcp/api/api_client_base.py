@@ -20,6 +20,7 @@ import json
 import time
 import uuid
 from dataclasses import dataclass
+from http import HTTPStatus
 from typing import Any, Literal
 from urllib.parse import SplitResult, urljoin, urlsplit
 
@@ -110,13 +111,24 @@ class VaultwardenApiError(RuntimeError):
         super().__init__(f"Vaultwarden API error {status}: {self.message}")
 
 
-def _error_message(body: bytes) -> str:
+def _refusal(status: int) -> str:
+    """The kind of refusal, for an answer without a message of its own."""
+    if status == 422:
+        return "the server could not read the fields of the request"
+    try:
+        return f"request failed: {HTTPStatus(status).phrase}"
+    except ValueError:
+        return "request failed"
+
+
+def _error_message(status: int, body: bytes) -> str:
+    """The server's own short message, or the kind of refusal; never the body."""
     try:
         payload = json.loads(body)
     except (UnicodeDecodeError, json.JSONDecodeError):
-        return "request failed"
+        return _refusal(status)
     if not isinstance(payload, dict):
-        return "request failed"
+        return _refusal(status)
     model = payload.get("errorModel") or payload.get("ErrorModel") or {}
     for candidate in (
         payload.get("message"),
@@ -126,7 +138,7 @@ def _error_message(body: bytes) -> str:
     ):
         if isinstance(candidate, str) and candidate.strip():
             return candidate.strip()
-    return "request failed"
+    return _refusal(status)
 
 
 def _decode(status: int, body: bytes) -> Any:
@@ -224,7 +236,7 @@ class VaultwardenApiBase:
                 retry=False,
             )
         if status >= 400:
-            raise VaultwardenApiError(status, _error_message(body))
+            raise VaultwardenApiError(status, _error_message(status, body))
         return _decode(status, body)
 
     def _send(self, method: str, url: str, kwargs: dict[str, Any]) -> tuple[int, bytes]:

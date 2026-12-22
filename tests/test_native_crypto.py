@@ -50,6 +50,7 @@ class FakeApi:
             serialization.NoEncryption(),
         )
         self.profile = {
+            "id": "user-1",
             "email": EMAIL,
             "key": str(
                 encrypt_bytes(self.user_key.to_bytes(), stretch_master_key(master_key))
@@ -146,6 +147,8 @@ class FakeApi:
         if path == "api/folders":
             return {"id": "f2", "revisionDate": "r2"}
         body = kwargs["json_body"]
+        # As the server does: an item without its key's owner is not readable.
+        assert (body.get("cipher") or body)["encryptedFor"] == self.profile["id"]
         return {**(body.get("cipher") or body), "id": "new", "revisionDate": "r3"}
 
 
@@ -246,6 +249,36 @@ def test_edit_sends_last_known_revision_and_keeps_existing_passkeys(api):
     assert body["lastKnownRevisionDate"] == "2026-02-02T00:00:00Z"
     assert body["login"]["fido2Credentials"] == [{"credentialId": "2.enc"}]
     assert decrypt_string(body["login"]["password"], api.user_key) == "rotated"
+
+
+@pytest.mark.spec("CONN-VAULTWARDEN-MCP-CONNECTOR-CONTENT-R020")
+@pytest.mark.parametrize(
+    "item",
+    [
+        {"type": 1, "login": {"username": "u", "password": "p"}},
+        {"type": 2, "secureNote": {"type": 0}, "notes": "text"},
+        {"type": 3, "card": {"number": "4"}},
+        {"type": 4, "identity": {"firstName": "A"}},
+        {"type": 2, "secureNote": {"type": 0}, "organizationId": "org-1"},
+    ],
+)
+def test_every_written_item_names_the_owner_of_its_key(api, item):
+    crypto = NativeVaultCrypto(api, master_password=PASSWORD)
+    crypto.create_item({"name": "New", **item})
+    created = api.requests[-1][2]["json_body"]
+    assert (created.get("cipher") or created)["encryptedFor"] == "user-1"
+    for stored in ("personal", "org", "keyed"):
+        crypto.edit_item(stored, crypto.get_item(stored))
+        assert api.requests[-1][2]["json_body"]["encryptedFor"] == "user-1"
+
+
+@pytest.mark.spec("CONN-VAULTWARDEN-MCP-CONNECTOR-CONTENT-R020")
+def test_a_profile_without_an_id_is_refused_before_a_write(api):
+    del api.profile["id"]
+    crypto = NativeVaultCrypto(api, master_password=PASSWORD)
+    with pytest.raises(CryptoError, match="missing its id"):
+        crypto.create_item({"type": 2, "name": "New"})
+    assert not api.requests
 
 
 def test_creating_passkeys_is_refused(api):

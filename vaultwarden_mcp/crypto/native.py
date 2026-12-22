@@ -133,6 +133,7 @@ class NativeVaultCrypto:
         self._api = api
         self._password: str | None = master_password
         self._email: str | None = None
+        self._user_id: str | None = None
         self._user_key: SymmetricKey | None = None
         self._org_keys: dict[str, SymmetricKey] = {}
 
@@ -149,6 +150,9 @@ class NativeVaultCrypto:
         protected_key = profile.get("key") or token.get("Key")
         if not isinstance(email, str) or not isinstance(protected_key, str):
             raise CryptoError("account profile is missing its email or user key")
+        user_id = profile.get("id")
+        if not isinstance(user_id, str) or not user_id:
+            raise CryptoError("account profile is missing its id")
         master_key = derive_master_key(
             self._password, email, KdfParams.from_response(token)
         )
@@ -163,7 +167,8 @@ class NativeVaultCrypto:
                 org_keys[org["id"]] = SymmetricKey.from_bytes(
                     decrypt_rsa(org["key"], private_key)
                 )
-        self._email, self._user_key, self._org_keys = email, user_key, org_keys
+        self._email, self._user_id = email, user_id
+        self._user_key, self._org_keys = user_key, org_keys
         return user_key
 
     @staticmethod
@@ -257,6 +262,8 @@ class NativeVaultCrypto:
             key = self._owner_key(body.get("organizationId"))
         else:
             key = self._keep_identity(body, existing)
+        # The server refuses an item that does not say whose key encrypted it.
+        body["encryptedFor"] = self._user_id
         body["name"] = _encrypt_optional(body.get("name"), key)
         body["notes"] = _encrypt_optional(body.get("notes"), key)
         for section, names in _ENCRYPTED_SUBFIELDS.items():
@@ -332,5 +339,6 @@ class NativeVaultCrypto:
     def lock(self) -> None:
         self._password = None
         self._email = None
+        self._user_id = None
         self._user_key = None
         self._org_keys = {}
