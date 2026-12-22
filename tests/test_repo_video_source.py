@@ -1,4 +1,4 @@
-"""The onboarding video source states what the connector documents (CONN-VAULTWARDEN-MCP-CONNECTOR-CONTENT-R008, CONN-VAULTWARDEN-MCP-CONNECTOR-CONTENT-R009).
+"""The onboarding video source states what the connector documents (CONN-VAULTWARDEN-MCP-CONNECTOR-CONTENT-R020, CONN-VAULTWARDEN-MCP-CONNECTOR-CONTENT-R009).
 
 Static contract test: it reads the committed JSON sources and the documents they
 echo, never the network. Every sentence names the document it echoes, so the
@@ -7,7 +7,7 @@ follows the scene content digest convention of pipelines' video hosting rule:
 the SHA-256 of the canonical JSON of the two scene sources, hashed in name order.
 """
 
-# spec: CONN-VAULTWARDEN-MCP-CONNECTOR-CONTENT-R008
+# spec: CONN-VAULTWARDEN-MCP-CONNECTOR-CONTENT-R020
 # spec: CONN-VAULTWARDEN-MCP-CONNECTOR-CONTENT-R009
 
 import hashlib

@@ -9,7 +9,9 @@ its contents.
 
 from __future__ import annotations
 
+import base64
 import copy
+import hashlib
 import re
 from typing import Any, Literal, Protocol
 
@@ -99,6 +101,23 @@ def _encrypt_optional(value: Any, key: SymmetricKey) -> Any:
     if isinstance(value, str) and value and not _is_encrypted(value):
         return encrypt_string(value, key)
     return value
+
+
+def _encrypt_uri(entry: dict[str, Any], key: SymmetricKey) -> None:
+    """Encrypt one login URI and its checksum in place.
+
+    Clients drop a URI whose checksum is absent or wrong when the item has
+    its own key, and a checksum sent in the clear would tell the server which
+    site the item is for.
+    """
+    uri = entry.get("uri")
+    if isinstance(uri, str) and uri and not _is_encrypted(uri):
+        digest = hashlib.sha256(uri.encode("utf-8")).digest()
+        checksum = base64.b64encode(digest).decode("ascii")
+        entry["uriChecksum"] = encrypt_string(checksum, key)
+    elif not uri:
+        entry.pop("uriChecksum", None)
+    entry["uri"] = _encrypt_optional(uri, key)
 
 
 class NativeVaultCrypto:
@@ -212,11 +231,32 @@ class NativeVaultCrypto:
     def get_item(self, item_id: str) -> VaultRecord:
         return self.decrypt_item(self._api.request("GET", f"api/ciphers/{item_id}"))
 
+    def _keep_identity(
+        self, body: dict[str, Any], existing: dict[str, Any]
+    ) -> SymmetricKey:
+        """Carry over what an edit must not drop; return the item's own key.
+
+        The server erases an item key that is not sent back, which makes the
+        passkeys and attachments encrypted under it unreadable, and takes an
+        item out of the archive when its archive date is missing.
+        """
+        organization_id = existing.get("organizationId")
+        if body.setdefault("organizationId", organization_id) != organization_id:
+            raise CryptoError("an edit cannot move an item between vaults")
+        if existing.get("key"):
+            body["key"] = existing["key"]
+        if existing.get("archivedDate"):
+            body["archivedDate"] = existing["archivedDate"]
+        return self._item_key(existing)
+
     def _encrypt_item(
         self, item: VaultRecord, existing: dict[str, Any] | None = None
     ) -> dict[str, Any]:
         body = {k: copy.deepcopy(item[k]) for k in _WRITABLE_FIELDS if k in item}
-        key = self._owner_key(body.get("organizationId"))
+        if existing is None:
+            key = self._owner_key(body.get("organizationId"))
+        else:
+            key = self._keep_identity(body, existing)
         body["name"] = _encrypt_optional(body.get("name"), key)
         body["notes"] = _encrypt_optional(body.get("notes"), key)
         for section, names in _ENCRYPTED_SUBFIELDS.items():
@@ -227,7 +267,7 @@ class NativeVaultCrypto:
         login = body.get("login")
         if isinstance(login, dict):
             for uri in login.get("uris") or []:
-                uri["uri"] = _encrypt_optional(uri.get("uri"), key)
+                _encrypt_uri(uri, key)
             if login.get("fido2Credentials"):
                 previous = ((existing or {}).get("login") or {}).get("fido2Credentials")
                 if previous is None:

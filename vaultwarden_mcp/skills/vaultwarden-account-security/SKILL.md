@@ -154,9 +154,9 @@ Request, approve and take over a vault as an emergency contact. Contract steps, 
 Delete the signed-in account. Contract steps, in order:
 
 1. `vaultwarden_post_delete_recover`(; optional json_body, params, form, confirm) (destructive: pass confirm=true only after the person agrees)
-2. `vaultwarden_post_delete_recover_token`(; optional json_body, params, form, confirm) (destructive: pass confirm=true only after the person agrees)
-3. `vaultwarden_post_delete_account`(; optional json_body, params, form, confirm) (destructive: pass confirm=true only after the person agrees)
-4. `vaultwarden_delete_account`(; optional json_body, params, form, confirm) (destructive: pass confirm=true only after the person agrees)
+2. `vaultwarden_post_delete_recover_token`(; optional json_body, params, form, permanent, confirm) (PERMANENT, no restore: pass permanent=true and confirm=true only after the person agrees to a removal that cannot be undone)
+3. `vaultwarden_post_delete_account`(; optional json_body, params, form, permanent, confirm) (PERMANENT, no restore: pass permanent=true and confirm=true only after the person agrees to a removal that cannot be undone)
+4. `vaultwarden_delete_account`(; optional json_body, params, form, permanent, confirm) (PERMANENT, no restore: pass permanent=true and confirm=true only after the person agrees to a removal that cannot be undone)
 
 ### register-and-prelogin
 

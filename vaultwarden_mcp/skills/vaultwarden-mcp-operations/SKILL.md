@@ -18,6 +18,7 @@ The vault is end-to-end encrypted. The vaultwarden_ciphers_* and vaultwarden_fol
 - Never copy decrypted content (names, usernames, passwords, notes, URIs) anywhere but to the requester.
 - Trash before delete; purge only on explicit request.
 - Destructive tools take confirm=true; pass it only after the person agrees.
+- Permanent deletes and purges also take permanent=true. Nothing restores what they remove; use `vaultwarden_ciphers_move_to_trash` unless the person asked for a permanent removal.
 
 ## Steps
 1. Check the server with `vaultwarden_alive`. Verify it responds before any vault call.
@@ -42,7 +43,7 @@ Read vault items and folders, decrypted or as stored. Contract steps, in order:
 1. `vaultwarden_ciphers_list_items`(; optional include_trash)
 2. `vaultwarden_ciphers_get_item`(item_id)
 3. `vaultwarden_folders_list_folders`(no arguments)
-4. `vaultwarden_sync`(; optional data, json_body, params, form)
+4. `vaultwarden_sync`(; optional excludeDomains, json_body, params, form)
 5. `vaultwarden_get_ciphers`(; optional json_body, params, form)
 6. `vaultwarden_get_cipher`(cipher_id; optional json_body, params, form)
 7. `vaultwarden_get_cipher_details`(cipher_id; optional json_body, params, form)
@@ -78,16 +79,16 @@ Create and change vault items and folders. Contract steps, in order:
 Move items to the trash, restore, archive and permanently delete them. Contract steps, in order:
 
 1. `vaultwarden_ciphers_move_to_trash`(ids)
-2. `vaultwarden_delete_cipher`(cipher_id; optional json_body, params, form, confirm) (destructive: pass confirm=true only after the person agrees)
-3. `vaultwarden_delete_cipher_admin`(cipher_id; optional json_body, params, form, confirm) (destructive: pass confirm=true only after the person agrees)
-4. `vaultwarden_delete_cipher_post`(cipher_id; optional json_body, params, form, confirm) (destructive: pass confirm=true only after the person agrees)
-5. `vaultwarden_delete_cipher_post_admin`(cipher_id; optional json_body, params, form, confirm) (destructive: pass confirm=true only after the person agrees)
+2. `vaultwarden_delete_cipher`(cipher_id; optional json_body, params, form, permanent, confirm) (PERMANENT, no restore: pass permanent=true and confirm=true only after the person agrees to a removal that cannot be undone)
+3. `vaultwarden_delete_cipher_admin`(cipher_id; optional json_body, params, form, permanent, confirm) (PERMANENT, no restore: pass permanent=true and confirm=true only after the person agrees to a removal that cannot be undone)
+4. `vaultwarden_delete_cipher_post`(cipher_id; optional json_body, params, form, permanent, confirm) (PERMANENT, no restore: pass permanent=true and confirm=true only after the person agrees to a removal that cannot be undone)
+5. `vaultwarden_delete_cipher_post_admin`(cipher_id; optional json_body, params, form, permanent, confirm) (PERMANENT, no restore: pass permanent=true and confirm=true only after the person agrees to a removal that cannot be undone)
 6. `vaultwarden_delete_cipher_put`(cipher_id; optional json_body, params, form, confirm) (destructive: pass confirm=true only after the person agrees)
 7. `vaultwarden_delete_cipher_put_admin`(cipher_id; optional json_body, params, form, confirm) (destructive: pass confirm=true only after the person agrees)
-8. `vaultwarden_delete_cipher_selected`(; optional json_body, params, form, confirm) (destructive: pass confirm=true only after the person agrees)
-9. `vaultwarden_delete_cipher_selected_admin`(; optional json_body, params, form, confirm) (destructive: pass confirm=true only after the person agrees)
-10. `vaultwarden_delete_cipher_selected_post`(; optional json_body, params, form, confirm) (destructive: pass confirm=true only after the person agrees)
-11. `vaultwarden_delete_cipher_selected_post_admin`(; optional json_body, params, form, confirm) (destructive: pass confirm=true only after the person agrees)
+8. `vaultwarden_delete_cipher_selected`(; optional json_body, params, form, permanent, confirm) (PERMANENT, no restore: pass permanent=true and confirm=true only after the person agrees to a removal that cannot be undone)
+9. `vaultwarden_delete_cipher_selected_admin`(; optional json_body, params, form, permanent, confirm) (PERMANENT, no restore: pass permanent=true and confirm=true only after the person agrees to a removal that cannot be undone)
+10. `vaultwarden_delete_cipher_selected_post`(; optional json_body, params, form, permanent, confirm) (PERMANENT, no restore: pass permanent=true and confirm=true only after the person agrees to a removal that cannot be undone)
+11. `vaultwarden_delete_cipher_selected_post_admin`(; optional json_body, params, form, permanent, confirm) (PERMANENT, no restore: pass permanent=true and confirm=true only after the person agrees to a removal that cannot be undone)
 12. `vaultwarden_delete_cipher_selected_put`(; optional json_body, params, form, confirm) (destructive: pass confirm=true only after the person agrees)
 13. `vaultwarden_delete_cipher_selected_put_admin`(; optional json_body, params, form, confirm) (destructive: pass confirm=true only after the person agrees)
 14. `vaultwarden_restore_cipher_put`(cipher_id; optional json_body, params, form)
@@ -100,7 +101,7 @@ Move items to the trash, restore, archive and permanently delete them. Contract 
 21. `vaultwarden_unarchive_cipher_selected`(; optional json_body, params, form)
 22. `vaultwarden_delete_folder`(folder_id; optional json_body, params, form, confirm) (destructive: pass confirm=true only after the person agrees)
 23. `vaultwarden_delete_folder_post`(folder_id; optional json_body, params, form, confirm) (destructive: pass confirm=true only after the person agrees)
-24. `vaultwarden_purge_personal_vault`(; optional json_body, params, form, confirm) (destructive: pass confirm=true only after the person agrees)
+24. `vaultwarden_purge_personal_vault`(; optional json_body, params, form, permanent, confirm) (PERMANENT, no restore: pass permanent=true and confirm=true only after the person agrees to a removal that cannot be undone)
 
 ### manage-item-attachments
 
@@ -151,9 +152,9 @@ Serve the metadata-only projection of the vault for the knowledge graph. Contrac
 
 Read events and exports to see who touched which items. Contract steps, in order:
 
-1. `vaultwarden_get_org_events`(org_id; optional data, json_body, params, form)
-2. `vaultwarden_get_cipher_events`(cipher_id; optional data, json_body, params, form)
-3. `vaultwarden_get_user_events`(org_id, member_id; optional data, json_body, params, form)
+1. `vaultwarden_get_org_events`(org_id, start, end; optional continuationToken, json_body, params, form)
+2. `vaultwarden_get_cipher_events`(cipher_id, start, end; optional continuationToken, json_body, params, form)
+3. `vaultwarden_get_user_events`(org_id, member_id, start, end; optional continuationToken, json_body, params, form)
 4. `vaultwarden_post_events_collect`(; optional json_body, params, form)
 5. `vaultwarden_get_org_export`(org_id; optional json_body, params, form)
 

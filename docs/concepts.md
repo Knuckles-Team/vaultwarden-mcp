@@ -27,7 +27,7 @@ superset of the `CONCEPT:VW-…` markers actually present in `vaultwarden_mcp/**
 | `VW-OS.crypto.bw-cli-vault-crypto` | Bitwarden CLI Vault Crypto | Decrypted-vault backend delegating to an installed `bw` CLI in a private per-instance data directory. |
 | `VW-KG.ingest.metadata-only` | Metadata-Only KG Ingest | Only identifiers, type codes, lifecycle dates, counts, and relationships ever reach the knowledge graph; vault contents (names, usernames, passwords, notes, URIs, keys) are never ingested. |
 | `VW-ECO.vault.deduplication` | Vault Deduplication | Exact/loose duplicate-item planning, keep-newest selection, and bulk soft-remove apply (`vaultwarden_maintenance`). |
-| `VW-OS.transport.soft-hard-delete-boundary` | Soft/Hard Remove Boundary | `PUT /api/ciphers/delete` (soft, trash) is the only bulk-remove route ever wired to a tool action; `POST /api/ciphers/delete` and `DELETE /api/ciphers` (permanent) are not. |
+| `VW-OS.transport.soft-hard-delete-boundary` | Soft/Hard Remove Boundary | `PUT /api/ciphers/delete` (soft, trash) is the only route behind the bulk-remove tool action; `POST /api/ciphers/delete` and `DELETE /api/ciphers` (permanent) are reachable only through their route tools, which need `permanent: true` besides `confirm: true`. |
 
 ## Test & Governance Concepts
 

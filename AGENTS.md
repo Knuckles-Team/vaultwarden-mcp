@@ -147,10 +147,13 @@ Read this before touching `auth.py`, `api/api_client_base.py`, `crypto/`, or
   silently escalates from one mode to another.
 - **The soft-vs-hard remove trap.** In Vaultwarden, `PUT /api/ciphers/delete` is a
   **soft** remove — it moves items to trash, recoverable for 30 days. `POST
-  /api/ciphers/remove` and `Remove /api/ciphers` are **permanent**. Only the `PUT` route
-  is ever wired to a bulk-remove tool action (`VaultwardenApiBase.soft_delete_ciphers`);
-  do not add a shortcut to either permanent route without an explicit, separately
-  confirmed "purge" action and unambiguous user intent.
+  /api/ciphers/delete` and `DELETE /api/ciphers` are **permanent**. Only the `PUT` route
+  backs the bulk-remove action (`VaultwardenApiBase.soft_delete_ciphers`). Every route that
+  destroys items for good is listed in `PERMANENT_ROUTES` (`api/_effects.py`); its tool
+  refuses without `permanent=true` besides `confirm=true`. Add a new such route to that table.
+- **The purge trap.** `POST /api/ciphers/purge` without a valid `organizationId` purges the
+  caller's PERSONAL vault. The client refuses an organization purge whose id is not a UUID;
+  keep that check in the client, before the request.
 - **Upper-case credential aliases.** `provider_configs.vaultwarden.credential_refs` uses
   fixed, upper-case aliases — `CLIENT_ID`, `CLIENT_SECRET`, `MASTER_PASSWORD`,
   `ADMIN_TOKEN` — because `AgentConfig` requires upper-case alias keys. Never introduce a

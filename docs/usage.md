@@ -45,8 +45,9 @@ Once [deployed](deployment.md), the server registers one typed tool per operatio
 read-only metadata tool serves the [certified structural source](ingestion.md); the
 other tools retain their existing domain controls. Setting `MCP_TOOL_MODE=verbose`
 also registers one
-fully-typed tool per API operation. Destructive tool actions require
-`"confirm": true` in `params_json`.
+fully-typed tool per API operation. Destructive tools need
+`"confirm": true`; a tool that destroys vault items for good also needs
+`"permanent": true`.
 
 ## As a CLI
 

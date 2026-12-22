@@ -28,6 +28,7 @@ class Route:
     auth: str
     path_params: tuple[str, ...] = ()
     query_params: tuple[str, ...] = ()
+    required_query: tuple[str, ...] = ()
     catch_all: tuple[str, ...] = ()
     summary: str = ""
     destructive: bool = False
@@ -368,7 +369,7 @@ ROUTES: tuple[Route, ...] = (
         http_method="GET",
         path="api/sync",
         auth="user",
-        query_params=("data",),
+        query_params=("excludeDomains",),
         summary="Full vault sync: ciphers, folders, collections, sends, org/policy/domain metadata in one payload",
     ),
     Route(
@@ -836,7 +837,8 @@ ROUTES: tuple[Route, ...] = (
         http_method="POST",
         path="api/ciphers/purge",
         auth="user",
-        query_params=("organization",),
+        query_params=("organizationId",),
+        required_query=("organizationId",),
         summary="Irreversibly delete ALL ciphers in an organization",
         destructive=True,
     ),
@@ -1136,7 +1138,8 @@ ROUTES: tuple[Route, ...] = (
         http_method="GET",
         path="api/ciphers/organization-details",
         auth="user",
-        query_params=("data",),
+        query_params=("organizationId",),
+        required_query=("organizationId",),
         summary="Get org-scoped cipher listing with per-cipher collection membership",
     ),
     Route(
@@ -1154,7 +1157,7 @@ ROUTES: tuple[Route, ...] = (
         path="api/organizations/{org_id}/users",
         auth="user",
         path_params=("org_id",),
-        query_params=("data",),
+        query_params=("includeCollections", "includeGroups"),
         summary='List organization members ("users")',
     ),
     Route(
@@ -1236,7 +1239,7 @@ ROUTES: tuple[Route, ...] = (
         path="api/organizations/{org_id}/users/{member_id}",
         auth="user",
         path_params=("org_id", "member_id"),
-        query_params=("data",),
+        query_params=("includeCollections", "includeGroups"),
         summary="Get one member’s full details",
     ),
     Route(
@@ -1292,7 +1295,8 @@ ROUTES: tuple[Route, ...] = (
         http_method="POST",
         path="api/ciphers/import-organization",
         auth="user",
-        query_params=("query",),
+        query_params=("organizationId",),
+        required_query=("organizationId",),
         summary="Bulk import ciphers directly into an organization (personal-vault-style import scoped to an org)",
     ),
     Route(
@@ -2159,7 +2163,8 @@ ROUTES: tuple[Route, ...] = (
         path="api/organizations/{org_id}/events",
         auth="user",
         path_params=("org_id",),
-        query_params=("data",),
+        query_params=("start", "end", "continuationToken"),
+        required_query=("start", "end"),
         summary="List audit-log events for an organization",
     ),
     Route(
@@ -2169,7 +2174,8 @@ ROUTES: tuple[Route, ...] = (
         path="api/ciphers/{cipher_id}/events",
         auth="user",
         path_params=("cipher_id",),
-        query_params=("data",),
+        query_params=("start", "end", "continuationToken"),
+        required_query=("start", "end"),
         summary="List audit-log events for one cipher",
     ),
     Route(
@@ -2179,7 +2185,8 @@ ROUTES: tuple[Route, ...] = (
         path="api/organizations/{org_id}/users/{member_id}/events",
         auth="user",
         path_params=("org_id", "member_id"),
-        query_params=("data",),
+        query_params=("start", "end", "continuationToken"),
+        required_query=("start", "end"),
         summary="List audit-log events for one org member",
     ),
     Route(

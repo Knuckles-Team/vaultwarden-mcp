@@ -40,15 +40,15 @@ Organization objects are addressed by org_id; list before you change.
 Create, read, change and delete an organization. Contract steps, in order:
 
 1. `vaultwarden_create_organization`(; optional json_body, params, form)
-2. `vaultwarden_organizations_delete_organization`(org_id; optional json_body, params, form, confirm) (destructive: pass confirm=true only after the person agrees)
-3. `vaultwarden_post_delete_organization`(org_id; optional json_body, params, form, confirm) (destructive: pass confirm=true only after the person agrees)
+2. `vaultwarden_organizations_delete_organization`(org_id; optional json_body, params, form, permanent, confirm) (PERMANENT, no restore: pass permanent=true and confirm=true only after the person agrees to a removal that cannot be undone)
+3. `vaultwarden_post_delete_organization`(org_id; optional json_body, params, form, permanent, confirm) (PERMANENT, no restore: pass permanent=true and confirm=true only after the person agrees to a removal that cannot be undone)
 4. `vaultwarden_get_organization`(org_id; optional json_body, params, form)
 5. `vaultwarden_put_organization`(org_id; optional json_body, params, form)
 6. `vaultwarden_post_organization`(org_id; optional json_body, params, form)
 7. `vaultwarden_get_auto_enroll_status`(identifier; optional json_body, params, form)
-8. `vaultwarden_get_org_details`(; optional data, json_body, params, form)
+8. `vaultwarden_get_org_details`(organizationId; optional json_body, params, form)
 9. `vaultwarden_get_org_domain_sso_verified`(; optional json_body, params, form)
-10. `vaultwarden_post_org_import`(; optional query, json_body, params, form)
+10. `vaultwarden_post_org_import`(organizationId; optional json_body, params, form)
 11. `vaultwarden_get_plans`(; optional json_body, params, form)
 12. `vaultwarden_get_billing_metadata`(_org_id; optional json_body, params, form)
 13. `vaultwarden_get_billing_warnings`(_org_id; optional json_body, params, form)
@@ -61,7 +61,7 @@ Create, read, change and delete an organization. Contract steps, in order:
 Invite, confirm, change, revoke, restore and remove members. Contract steps, in order:
 
 1. `vaultwarden_leave_organization`(org_id; optional json_body, params, form)
-2. `vaultwarden_get_members`(org_id; optional data, json_body, params, form)
+2. `vaultwarden_get_members`(org_id; optional includeCollections, includeGroups, json_body, params, form)
 3. `vaultwarden_post_org_keys`(org_id; optional json_body, params, form)
 4. `vaultwarden_organizations_send_invite`(org_id; optional json_body, params, form)
 5. `vaultwarden_bulk_reinvite_members`(org_id; optional json_body, params, form)
@@ -70,7 +70,7 @@ Invite, confirm, change, revoke, restore and remove members. Contract steps, in 
 8. `vaultwarden_bulk_confirm_invite`(org_id; optional json_body, params, form)
 9. `vaultwarden_confirm_invite`(org_id, member_id; optional json_body, params, form)
 10. `vaultwarden_get_org_user_mini_details`(org_id; optional json_body, params, form)
-11. `vaultwarden_get_user`(org_id, member_id; optional data, json_body, params, form)
+11. `vaultwarden_get_user`(org_id, member_id; optional includeCollections, includeGroups, json_body, params, form)
 12. `vaultwarden_put_member`(org_id, member_id; optional json_body, params, form)
 13. `vaultwarden_edit_member`(org_id, member_id; optional json_body, params, form)
 14. `vaultwarden_bulk_delete_member`(org_id; optional json_body, params, form, confirm) (destructive: pass confirm=true only after the person agrees)
