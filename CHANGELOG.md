@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-21
+
 ### Fixed
 - `vaultwarden_purge_org_vault` sent the organization id under a name the server does not read. The server then purged the caller's PERSONAL vault. The id is now sent as `organizationId`, is required, and must be a UUID; the client refuses anything else before it sends a request.
 - Query parameters of the sync, member, event, organization item and organization import routes carry the names the server reads.
