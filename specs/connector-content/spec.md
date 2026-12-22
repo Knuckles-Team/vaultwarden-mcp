@@ -92,3 +92,5 @@ The vaultwarden-mcp connector's served record classes join with the classes othe
 ## Overlap check
 
 The fleet's connectors were compared before this connector was extended. `openbao-mcp` serves machine secrets: it reads and writes paths of a server-side secrets engine, and the server holds the keys. This connector serves a person's or an organization's vault: every item is encrypted on the client, so the connector needs its own key hierarchy, its own item model and its own trash and purge rules. The two share no endpoint, no credential and no record class, so neither can serve the other's system. No other fleet connector talks to a password vault.
+
+Cross-repo ID: PIPE-PAGES-R071 (pipelines' video hosting rule — the release-asset publication of CONN-VAULTWARDEN-MCP-CONNECTOR-CONTENT-R009; it resolves against pipelines' main when its hosting PR merges).
